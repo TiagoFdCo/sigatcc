@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Alerta } from '../componentes/Alerta';
 import { useCarregar } from '../hooks/useCarregar';
 import type { DadosBancaAvaliacao, AvaliacaoMembroPayload } from '../types/avaliacao';
-import { buscarDadosBancaAvaliacao, enviarAvaliacaoBanca } from '../mocks/avaliacaoMock';
+import { buscarDadosBancaAvaliacao, enviarAvaliacaoBanca } from '../api/avaliacao';
 
 interface ErrosFormulario {
   nota?: string;
@@ -31,7 +31,7 @@ function formatarHora(dataIso: string): string {
   return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function AvaliacaoBanca() {
+export function AvaliacaoBanca() {
   const { id = '' } = useParams<{ id: string }>();
 
   const {
@@ -501,3 +501,6 @@ export default function AvaliacaoBanca() {
     </div>
   );
 }
+
+export default AvaliacaoBanca;
+
