@@ -30,7 +30,7 @@ const BANCA_MOCK: DadosBancaAvaliacao = {
   localInfo: 'Escola Superior de Tecnologia (EST) - Bloco A, Sala 102',
 };
 
-export default function AvaliacaoBanca() {
+export function AvaliacaoBanca() {
   const [nota, setNota] = useState<string>('');
   const [parecer, setParecer] = useState<string>('');
   const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null);
