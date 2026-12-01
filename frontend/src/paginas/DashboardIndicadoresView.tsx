@@ -383,7 +383,7 @@ export function DashboardIndicadoresView() {
       )}
 
       {intervaloInvalido && (
-        <Alerta tom="erro">A data final deve ser igual ou posterior à data inicial.</Alerta>
+        <Alerta tom="erro">A data final é anterior à inicial. Ajuste o intervalo: “Até” precisa ser igual ou depois de “De”.</Alerta>
       )}
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
