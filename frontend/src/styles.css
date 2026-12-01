@@ -220,6 +220,11 @@ a:hover {
   color: var(--erro);
 }
 
+/* D12 (6.4): parecer da avaliação preserva as quebras de linha */
+.texto-parecer {
+  white-space: pre-wrap;
+}
+
 .obrigatorio {
   color: var(--erro);
 }
