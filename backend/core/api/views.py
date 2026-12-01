@@ -81,6 +81,7 @@ from core.services import acesso_externo as servico_acesso_externo
 from core.services import banca as servico_banca
 from core.services import contas as servico_contas
 from core.services import convites as servico_convites
+from core.services import dashboard as servico_dashboard
 from core.services import docente as servico_docente
 from core.services import escopo
 from core.services import perfil_aluno as servico_perfil
@@ -89,7 +90,6 @@ from core.services import publicacao as servico_publicacao
 from core.services import reuniao as servico_reuniao
 from core.services import solicitacao as servico_solicitacao
 from core.services import tcc as servico_tcc
-from core.services.dashboard import obter_metricas_dashboard
 
 
 class TCCViewSet(viewsets.ModelViewSet):
@@ -803,7 +803,12 @@ class AcessoViewSet(viewsets.ReadOnlyModelViewSet):
 
 # ------------------------------------------- C8: metricas e indicadores do dashboard
 class DashboardMetricasView(APIView):
-    """GET /api/dashboard/metricas/ (C8): retorna indicadores RBN20-RBN23 e RD19.
+    """GET /api/dashboard/metricas/ (C8 e D1): indicadores RBN20-RBN23, RD19,
+    RBN38 e RBN53, com os filtros da RBN24 (8.2).
+
+    Filtros: ?curso=<id>, ?area=<id> e ?periodo=AAAA.S | ULTIMOS_5_SEMESTRES |
+    PERSONALIZADO (com ?data_inicio= e/ou ?data_fim=). Todos os graficos usam
+    o mesmo recorte; a contagem por periodo segue a RD33.
 
     So docente, secretaria e administrador (PainelDeGestao).
     """
@@ -811,5 +816,5 @@ class DashboardMetricasView(APIView):
     permission_classes = [PainelDeGestao]
 
     def get(self, request):
-        metricas = obter_metricas_dashboard(request.user)
-        return Response(metricas)
+        filtros = servico_dashboard.ler_filtros(request.query_params)
+        return Response(servico_dashboard.obter_metricas_dashboard(request.user, filtros))

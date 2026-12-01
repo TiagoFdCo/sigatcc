@@ -9,6 +9,7 @@ from core.api.avaliacao import (
     CorrecaoNotaView,
     SubstituicaoView,
 )
+from core.api.relatorios import RelatorioDefesasView
 from core.api.views import (
     AcessoExternoView,
     AcessoViewSet,
@@ -58,6 +59,12 @@ urlpatterns = [
     path("auth/me/", MeView.as_view(), name="auth-me"),
     # C8: metricas e indicadores do dashboard
     path("dashboard/metricas/", DashboardMetricasView.as_view(), name="dashboard-metricas"),
+    # D1 (8.5): relatorio de defesas por dia (RBN52)
+    path(
+        "relatorios/defesas/",
+        RelatorioDefesasView.as_view(),
+        name="relatorio-defesas",
+    ),
     # C16 (4.6): membro externo
     path("membros-externos/", MembroExternoView.as_view(), name="membro-externo"),
     path(
