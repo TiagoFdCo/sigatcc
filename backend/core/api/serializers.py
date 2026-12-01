@@ -22,6 +22,7 @@ from core.models import (
     TipoUsuario,
     Usuario,
 )
+from core.services import avaliacao as servico_avaliacao
 from core.services import convites as servico_convites
 from core.services import escopo
 from core.services.pessoas import TIPOS_GERAIS
@@ -137,7 +138,16 @@ class TCCDetalheSerializer(TCCSerializer):
 
     def get_banca(self, obj):
         banca = getattr(obj, "banca", None)
-        return BancaSerializer(banca).data if banca else None
+        if not banca:
+            return None
+        # D12 (6.4): a nota final aparece no TCC quando as 3 avaliacoes chegam
+        nota_final = servico_avaliacao.calcular_nota_final(
+            servico_avaliacao._participacoes(banca)
+        )
+        return {
+            **BancaSerializer(banca).data,
+            "nota_final": None if nota_final is None else f"{nota_final:.2f}",
+        }
 
     def get_publicacao(self, obj):
         publicacao = getattr(obj, "publicacao", None)

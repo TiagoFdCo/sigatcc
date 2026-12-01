@@ -3,6 +3,12 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from core.api.auth import LoginView, LogoutView, MeView
+from core.api.avaliacao import (
+    AvaliacaoBancaView,
+    AvaliacaoExternoView,
+    CorrecaoNotaView,
+    SubstituicaoView,
+)
 from core.api.views import (
     AcessoExternoView,
     AcessoViewSet,
@@ -58,6 +64,27 @@ urlpatterns = [
         "acesso-externo/<str:token>/",
         AcessoExternoView.as_view(),
         name="acesso-externo",
+    ),
+    # D12 (6.4): avaliacao da banca (RBN60, RD28)
+    path(
+        "bancas/<uuid:banca_id>/avaliacao/",
+        AvaliacaoBancaView.as_view(),
+        name="banca-avaliacao",
+    ),
+    path(
+        "bancas/<uuid:banca_id>/substituicao/",
+        SubstituicaoView.as_view(),
+        name="banca-substituicao",
+    ),
+    path(
+        "bancas/<uuid:banca_id>/correcao-nota/",
+        CorrecaoNotaView.as_view(),
+        name="banca-correcao-nota",
+    ),
+    path(
+        "acesso-externo/<str:token>/avaliacao/",
+        AvaliacaoExternoView.as_view(),
+        name="acesso-externo-avaliacao",
     ),
     *router.urls,
 ]
