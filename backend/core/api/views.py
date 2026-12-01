@@ -23,6 +23,7 @@ from core.api.permissions import (
     SemAluno,
     SomenteAdministrador,
     SomenteAluno,
+    SomenteDocente,
     SomenteProfessorTCC,
 )
 from core.api.serializers import (
@@ -47,6 +48,8 @@ from core.api.serializers import (
     OrientadorSerializer,
     PerfilAlunoEntradaSerializer,
     PerfilAlunoSerializer,
+    PerfilDocenteEntradaSerializer,
+    PerfilDocenteSerializer,
     RecusarCadastroSerializer,
     RegistrarPublicacaoSerializer,
     ResponderConviteSerializer,
@@ -311,6 +314,27 @@ class DocenteViewSet(viewsets.ReadOnlyModelViewSet):
             docente_id=pk, dados=entrada.validated_data, usuario=request.user
         )
         return Response(self._saida(docente.pk))
+
+    @action(
+        detail=False,
+        methods=["get", "patch"],
+        url_path="meu-perfil",
+        permission_classes=[SomenteDocente],
+    )
+    def meu_perfil(self, request):
+        """C2b (4.3): o docente ve e mantem as proprias areas de interesse."""
+        consulta = Docente.objects.select_related("usuario").prefetch_related(
+            "areas_interesse"
+        )
+        docente = get_object_or_404(consulta, pk=request.user.pk)
+        if request.method == "PATCH":
+            entrada = PerfilDocenteEntradaSerializer(data=request.data)
+            entrada.is_valid(raise_exception=True)
+            servico_docente.atualizar_meu_perfil(
+                docente=docente, dados=entrada.validated_data, usuario=request.user
+            )
+            docente = get_object_or_404(consulta, pk=request.user.pk)
+        return Response(PerfilDocenteSerializer(docente).data)
 
     @action(detail=True, methods=["post"])
     def desativar(self, request, pk=None):
