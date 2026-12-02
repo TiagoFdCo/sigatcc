@@ -1,11 +1,38 @@
 import { useParams } from "react-router-dom";
 
+import { buscarPainelExterno, enviarAvaliacaoExterno } from "../api/avaliacao";
 import { api } from "../api/cliente";
 import type { AcessoExterno as Dados } from "../api/tipos";
 import { Alerta } from "../componentes/Alerta";
+import { AvaliacoesTitulares } from "../componentes/AvaliacoesTitulares";
+import { FormularioAvaliacao } from "../componentes/FormularioAvaliacao";
 import { Logo } from "../componentes/Logo";
 import { useCarregar } from "../hooks/useCarregar";
 import { MODALIDADES, descreverLocal, formatarDataHora, nomeDoCurso } from "../util/rotulos";
+import { AvisoDoPainel } from "./AvaliacaoBanca";
+
+/** D12 (6.4, RD32): o membro externo lança a avaliação pelo mesmo token. */
+function AvaliacaoDoExterno({ token }: { token: string }) {
+  const { dados: painel, setDados, erro } = useCarregar(() => buscarPainelExterno(token), [token]);
+  if (erro) return <Alerta>{erro.message}</Alerta>;
+  if (!painel) return null;
+  return (
+    <section className="pilha" aria-labelledby="titulo-avaliacao-externo">
+      <h2 id="titulo-avaliacao-externo">Avaliação da defesa</h2>
+      <AvisoDoPainel painel={painel} />
+      <div className="duas-colunas">
+        <div className="pilha coluna-principal">
+          <FormularioAvaliacao
+            painel={painel}
+            enviar={(envio) => enviarAvaliacaoExterno(token, envio)}
+            aoEnviar={setDados}
+          />
+        </div>
+        <AvaliacoesTitulares painel={painel} />
+      </div>
+    </section>
+  );
+}
 
 /**
  * C16 (PF19, RD32): página pública do membro externo. Pelo link do e-mail ele
@@ -113,6 +140,7 @@ export function AcessoExterno() {
               </ul>
             </aside>
           </div>
+          <AvaliacaoDoExterno token={token} />
         </>
       )}
     </main>

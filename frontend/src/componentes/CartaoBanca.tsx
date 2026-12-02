@@ -124,6 +124,13 @@ export function CartaoBanca({ tcc, podeEditar }: { tcc: TccDetalhe; podeEditar: 
 
           {aviso && <Alerta tom={aviso.tom}>{aviso.texto}</Alerta>}
 
+          {/* D12 (6.4): membros da banca e Professor de TCC lançam e acompanham as notas */}
+          <div className="acoes">
+            <Link to={`/bancas/${banca.id}/avaliacao`} className="botao botao-contorno">
+              Avaliação da banca
+            </Link>
+          </div>
+
           <ul className="membros">
             {banca.participacoes.map((p) => {
               const convite = banca.convites.find((c) => c.usuario === p.usuario && c.tipo === "BANCA");
