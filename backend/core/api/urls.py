@@ -2,6 +2,7 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
+from core.api.arquivo import ArquivoExternoView, ArquivoTccView
 from core.api.auth import LoginView, LogoutView, MeView
 from core.api.avaliacao import (
     AvaliacaoBancaView,
@@ -92,6 +93,13 @@ urlpatterns = [
         "acesso-externo/<str:token>/avaliacao/",
         AvaliacaoExternoView.as_view(),
         name="acesso-externo-avaliacao",
+    ),
+    # D11 (5.4): arquivo do TCC em PDF (RBN59)
+    path("tccs/<uuid:tcc_id>/arquivo/", ArquivoTccView.as_view(), name="tcc-arquivo"),
+    path(
+        "acesso-externo/<str:token>/arquivo/",
+        ArquivoExternoView.as_view(),
+        name="acesso-externo-arquivo",
     ),
     *router.urls,
 ]

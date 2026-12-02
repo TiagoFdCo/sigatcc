@@ -47,6 +47,7 @@ class TCCSerializer(serializers.ModelSerializer):
     area_nome = serializers.CharField(source="area_conhecimento.nome", read_only=True)
     # C17: a tela so mostra editar, mudar situacao e banca para quem pode
     pode_editar = serializers.SerializerMethodField()
+    tem_arquivo = serializers.SerializerMethodField()
 
     class Meta:
         model = TCC
@@ -73,6 +74,7 @@ class TCCSerializer(serializers.ModelSerializer):
             "coorientador",
             "coorientador_nome",
             "pode_editar",
+            "tem_arquivo",
         ]
         # status so muda pela rota /situacao/ (B7b); curso vem do aluno
         read_only_fields = [
@@ -84,6 +86,10 @@ class TCCSerializer(serializers.ModelSerializer):
             "ativo",
             "data_cadastro",
         ]
+
+    def get_tem_arquivo(self, obj):
+        """D11 (5.4): o PDF do TCC ja foi enviado."""
+        return bool(obj.arquivo_tcc_path)
 
     def get_pode_editar(self, obj):
         request = self.context.get("request")

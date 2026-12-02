@@ -90,6 +90,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# D11 (5.4): arquivos enviados (PDF do TCC). Nao sao servidos direto: o
+# download passa pela API, que confere quem pode ler.
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # SPA em outra origem (decisao do plano): so os dominios listados chamam a API
