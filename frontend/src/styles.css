@@ -220,11 +220,6 @@ a:hover {
   color: var(--erro);
 }
 
-/* D12 (6.4): parecer da avaliação preserva as quebras de linha */
-.texto-parecer {
-  white-space: pre-wrap;
-}
-
 .obrigatorio {
   color: var(--erro);
 }
@@ -1245,5 +1240,189 @@ legend {
 
   .grafico-barra-linha {
     grid-template-columns: 110px 1fr 28px;
+  }
+}
+
+/* ------------------------------------------------------------ relatorio de defesas (8.5 / RBN52 / RBN53) */
+.botao-secundario:disabled {
+  border-color: var(--borda);
+  background: var(--fundo);
+  color: var(--borda-forte);
+  cursor: not-allowed;
+}
+
+.campo input[aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--erro);
+}
+
+.relatorio-filtros {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding: 16px 20px;
+}
+
+.relatorio-campo-periodo {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.relatorio-campo-curto {
+  flex: 0 1 160px;
+  min-width: 140px;
+}
+
+.relatorio-campo-data {
+  flex: 0 1 170px;
+  min-width: 150px;
+}
+
+.relatorio-campo-select {
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.alerta-com-icone {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.alerta-com-icone svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.estado-vazio-tracejado {
+  border-style: dashed;
+}
+
+.tabela .linha-dia td {
+  background: var(--fundo);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+}
+
+.tabela-horario {
+  white-space: nowrap;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.selo-defesa-realizada {
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+}
+
+.selo-defesa-agendada {
+  background: var(--info-fundo);
+  color: var(--info-texto);
+}
+
+.link-relatorio {
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link-relatorio:hover {
+  text-decoration: underline;
+}
+
+.defesas-dia-colunas {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 140px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--borda-forte);
+}
+
+.defesas-dia-col {
+  flex: 1;
+  min-width: 14px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.defesas-dia-pilha {
+  width: 100%;
+  max-width: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+}
+
+.defesas-dia-realizadas {
+  width: 100%;
+  background: var(--verde);
+}
+
+.defesas-dia-agendadas {
+  width: 100%;
+  background: var(--foco);
+}
+
+.defesas-dia-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+
+.legenda-cor-verde-claro {
+  background: var(--foco);
+}
+
+@media (max-width: 640px) {
+  .relatorio-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .relatorio-campo-periodo,
+  .relatorio-campo-curto,
+  .relatorio-campo-data,
+  .relatorio-campo-select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .relatorio-filtros .segmentado {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .relatorio-filtros .segmentado button + button {
+    border-left: none;
+  }
+
+  .relatorio-filtros .segmentado button {
+    border-right: 1px solid var(--borda-forte);
+    border-bottom: 1px solid var(--borda-forte);
+    padding: 0 12px;
+  }
+
+  .relatorio-filtros .segmentado button:nth-child(2n) {
+    border-right: none;
+  }
+
+  .relatorio-filtros .segmentado button:nth-last-child(-n + 2) {
+    border-bottom: none;
   }
 }
