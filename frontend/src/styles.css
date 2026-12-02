@@ -867,3 +867,383 @@ legend {
   white-space: nowrap;
   border: 0;
 }
+
+/* ------------------------------------------------------------ dashboard (8.1 / 8.2) */
+.pilha-media {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filtros-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.filtros-ativos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #eef0f3;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 6px 0 12px;
+  border-radius: 999px;
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chip button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--verde-escuro);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.chip button:hover {
+  background: rgba(8, 88, 76, 0.12);
+}
+
+.dashboard-resumo {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.kpi-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+}
+
+.kpi b {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpi span {
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.dashboard-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 24px;
+}
+
+.grafico-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.grafico-colunas {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 180px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--borda-forte);
+}
+
+.grafico-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-col-dupla {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.grafico-valor-destaque {
+  font-weight: 600;
+}
+
+.grafico-barra-vertical {
+  width: 100%;
+  max-width: 48px;
+  background: var(--verde);
+  border-radius: 4px 4px 0 0;
+}
+
+.grafico-barra-destaque {
+  background: var(--verde-escuro);
+}
+
+.grafico-barra-par {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+}
+
+.grafico-barra-verde {
+  background: var(--verde);
+}
+
+.grafico-barra-aviso {
+  background: #e8a33d;
+}
+
+.grafico-eixo {
+  display: flex;
+  gap: 12px;
+  padding: 8px 4px 0;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.grafico-eixo span {
+  flex: 1;
+  text-align: center;
+}
+
+.grafico-barra-linha {
+  display: grid;
+  grid-template-columns: 140px 1fr 32px;
+  gap: 12px;
+  align-items: center;
+  font-size: 15px;
+}
+
+.grafico-docente-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grafico-trilho {
+  height: 18px;
+  background: #eef0f3;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.grafico-preenchimento-verde {
+  height: 100%;
+  background: var(--verde);
+  border-radius: 4px;
+}
+
+.grafico-preenchimento-aviso {
+  height: 100%;
+  background: #c77700;
+  border-radius: 4px;
+}
+
+.grafico-contagem {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.grafico-legenda span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.grafico-legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.legenda-cor-verde {
+  background: var(--verde);
+}
+
+.legenda-cor-aviso {
+  background: #c77700;
+}
+
+.legenda-cor-roxo {
+  background: #6b4fa0;
+}
+
+.modalidade-barra {
+  display: flex;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eef0f3;
+}
+
+.modalidade-banca {
+  background: var(--verde);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modalidade-publicacao {
+  background: #6b4fa0;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.estado-vazio {
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+  gap: 12px;
+}
+
+.estado-vazio-icone {
+  color: var(--borda-forte);
+}
+
+.estado-vazio-texto {
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+.estado-vazio-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.filtros-mobile-barra,
+.filtros-mobile-chips {
+  display: none;
+}
+
+.filtros-gaveta-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(22, 32, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.filtros-gaveta {
+  width: 100%;
+  max-width: 480px;
+  background: var(--superficie);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 24px rgba(22, 32, 42, 0.18);
+  padding: 20px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.filtros-gaveta-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filtros-gaveta-acoes {
+  display: flex;
+  gap: 12px;
+}
+
+.filtros-gaveta-acoes .botao-secundario {
+  flex: 1;
+}
+
+.filtros-gaveta-acoes .botao {
+  flex: 2;
+}
+
+@media (max-width: 640px) {
+  .filtros-painel-desktop {
+    display: none;
+  }
+
+  .filtros-mobile-barra {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filtros-mobile-botao {
+    flex: 1;
+  }
+
+  .filtros-mobile-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .kpi-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kpi {
+    padding: 16px;
+  }
+
+  .kpi b {
+    font-size: 26px;
+  }
+
+  .dashboard-graficos {
+    grid-template-columns: 1fr;
+  }
+
+  .grafico-barra-linha {
+    grid-template-columns: 110px 1fr 28px;
+  }
+}
