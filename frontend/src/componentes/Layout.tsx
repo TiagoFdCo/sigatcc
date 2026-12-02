@@ -11,7 +11,7 @@ const PERFIS: Record<string, string> = {
   MEMBRO_EXTERNO: "Membro externo",
 };
 
-// Mesma regra do backend (PainelDeGestao): aluno e membro externo nao veem os indicadores.
+// Mesma regra do backend (PainelDeGestao): aluno e membro externo nao veem os indicadores nem o relatorio.
 const PERFIS_DO_PAINEL: string[] = ["DOCENTE", "SECRETARIA", "ADMINISTRADOR"];
 
 export function Layout() {
@@ -46,9 +46,14 @@ export function Layout() {
               </NavLink>
             )}
             {usuario && PERFIS_DO_PAINEL.includes(usuario.tipo_usuario) && (
-              <NavLink to="/indicadores" className="menu-item">
-                Indicadores
-              </NavLink>
+              <>
+                <NavLink to="/indicadores" className="menu-item">
+                  Indicadores
+                </NavLink>
+                <NavLink to="/relatorios/defesas" className="menu-item">
+                  Relatórios
+                </NavLink>
+              </>
             )}
             {usuario?.tipo_usuario === "ALUNO" && (
               <NavLink to="/orientadores" className="menu-item">
