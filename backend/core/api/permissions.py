@@ -117,6 +117,18 @@ class SomenteAluno(BasePermission):
         )
 
 
+class SomenteDocente(BasePermission):
+    """Rotas "meu perfil" do docente (C2b): so o proprio docente logado."""
+
+    def has_permission(self, request, view):
+        usuario = request.user
+        return bool(
+            usuario
+            and usuario.is_authenticated
+            and usuario.tipo_usuario == TipoUsuario.DOCENTE
+        )
+
+
 class SemAluno(BasePermission):
     """Fecha a rota para o aluno: ele so ve o proprio TCC e o proprio perfil (C2a)."""
 

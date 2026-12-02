@@ -432,6 +432,38 @@ class PerfilAlunoEntradaSerializer(serializers.Serializer):
     )
 
 
+# ------------------------------- C2b (4.3): perfil de interesse do docente
+class PerfilDocenteSerializer(serializers.ModelSerializer):
+    """O que o docente ve em "Meu perfil": as areas aparecem na busca de
+    orientador (PF63). Sem CPF (RNF12)."""
+
+    id = serializers.UUIDField(source="pk", read_only=True)
+    nome_completo = serializers.CharField(
+        source="usuario.nome_completo", read_only=True
+    )
+    email = serializers.EmailField(source="usuario.email", read_only=True)
+    areas_interesse = AreaConhecimentoSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Docente
+        fields = [
+            "id",
+            "nome_completo",
+            "email",
+            "departamento",
+            "professor_tcc",
+            "aceita_orientacoes",
+            "areas_interesse",
+        ]
+
+
+class PerfilDocenteEntradaSerializer(serializers.Serializer):
+    areas_interesse = serializers.PrimaryKeyRelatedField(
+        queryset=AreaConhecimento.objects.all(), many=True, required=False
+    )
+    aceita_orientacoes = serializers.BooleanField(required=False)
+
+
 # --------------------------- Secretaria, administrador e membro externo (B14)
 class UsuarioSerializer(serializers.ModelSerializer):
     instituicao_origem = serializers.SerializerMethodField()

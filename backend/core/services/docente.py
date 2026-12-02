@@ -101,3 +101,41 @@ def atualizar_docente(*, docente_id, dados, usuario):
                 ",".join(sorted(depois)),
             )
     return docente
+
+
+@transaction.atomic
+def atualizar_meu_perfil(*, docente, dados, usuario):
+    """C2b (4.3, RBN45, RD03): o proprio docente mantem as areas de interesse
+    (pelo menos uma da lista) e diz se aceita novas orientacoes. Um log por
+    campo alterado; se nada mudou, nada e gravado."""
+    docente = Docente.objects.select_for_update().get(pk=docente.pk)
+    if "areas_interesse" in dados:
+        novas = {area.pk: area for area in dados["areas_interesse"]}
+        if not novas:
+            raise ValidationError(
+                {"areas_interesse": "Escolha ao menos uma área de interesse."}
+            )
+        antes = sorted(
+            str(pk) for pk in docente.areas_interesse.values_list("pk", flat=True)
+        )
+        depois = sorted(str(pk) for pk in novas)
+        if antes != depois:
+            docente.areas_interesse.set(novas.values())
+            registrar(
+                usuario,
+                "DOCENTE",
+                docente.pk,
+                "areas_interesse",
+                ",".join(antes) or None,
+                ",".join(depois),
+            )
+    if "aceita_orientacoes" in dados:
+        contas.atualizar_campos(
+            docente,
+            dados,
+            ("aceita_orientacoes",),
+            usuario=usuario,
+            entidade="DOCENTE",
+            registro_id=docente.pk,
+        )
+    return docente
