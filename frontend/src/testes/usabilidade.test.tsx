@@ -47,6 +47,8 @@ const METRICAS_BASE: MetricasDashboard = {
     { data: "2026-12-01", total: 2, realizadas: 1, agendadas: 1 },
     { data: "2026-12-02", total: 1, realizadas: 0, agendadas: 1 },
   ],
+  periodo: null,
+  filtrado_no_servidor: true,
 };
 
 function renderizarLayout(): string {
