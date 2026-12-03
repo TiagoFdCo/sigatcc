@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api } from "../api/cliente";
@@ -23,6 +23,8 @@ function formatarDataBr(iso: string): string {
 
 export function DashboardIndicadoresView() {
   const [params, setParams] = useSearchParams();
+  const botaoAbrirGavetaRef = useRef<HTMLButtonElement | null>(null);
+  const botaoFecharGavetaRef = useRef<HTMLButtonElement | null>(null);
 
   const filtros: FiltrosDashboard = useMemo(
     () => ({
@@ -44,6 +46,26 @@ export function DashboardIndicadoresView() {
   const [gavetaAberta, setGavetaAberta] = useState<boolean>(false);
 
   const semestresDisponiveis = useMemo(() => [...listarUltimosSemestres(5)].reverse(), []);
+
+  // D5 (10.5): acessibilidade do dialogo mobile (Escape fecha e foco e gerenciado)
+  useEffect(() => {
+    if (!gavetaAberta) return;
+    botaoFecharGavetaRef.current?.focus();
+
+    function aoPressionarTecla(evento: KeyboardEvent) {
+      if (evento.key === "Escape") {
+        setGavetaAberta(false);
+        botaoAbrirGavetaRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", aoPressionarTecla);
+    return () => window.removeEventListener("keydown", aoPressionarTecla);
+  }, [gavetaAberta]);
+
+  function fecharGaveta() {
+    setGavetaAberta(false);
+    botaoAbrirGavetaRef.current?.focus();
+  }
 
   useEffect(() => {
     let ativo = true;
@@ -293,8 +315,11 @@ export function DashboardIndicadoresView() {
       {/* Barra compacta de filtros no celular (360-390 px) */}
       <div className="filtros-mobile-barra">
         <button
+          ref={botaoAbrirGavetaRef}
           type="button"
           className="botao-secundario filtros-mobile-botao"
+          aria-expanded={gavetaAberta}
+          aria-controls="gaveta-filtros-dashboard"
           onClick={() => setGavetaAberta(true)}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -349,15 +374,25 @@ export function DashboardIndicadoresView() {
 
       {/* Gaveta de filtros no mobile */}
       {gavetaAberta && (
-        <div className="filtros-gaveta-fundo" role="dialog" aria-modal="true" aria-label="Filtros">
+        <div
+          id="gaveta-filtros-dashboard"
+          className="filtros-gaveta-fundo"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-gaveta-filtros"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) fecharGaveta();
+          }}
+        >
           <div className="filtros-gaveta">
             <div className="filtros-gaveta-topo">
-              <h2>Filtros</h2>
+              <h2 id="titulo-gaveta-filtros">Filtros</h2>
               <button
+                ref={botaoFecharGavetaRef}
                 type="button"
                 className="botao-icone"
                 aria-label="Fechar filtros"
-                onClick={() => setGavetaAberta(false)}
+                onClick={fecharGaveta}
               >
                 ×
               </button>
@@ -369,12 +404,12 @@ export function DashboardIndicadoresView() {
                 className="botao-secundario"
                 onClick={() => {
                   limparFiltros();
-                  setGavetaAberta(false);
+                  fecharGaveta();
                 }}
               >
                 Limpar
               </button>
-              <button type="button" className="botao" onClick={() => setGavetaAberta(false)}>
+              <button type="button" className="botao" onClick={fecharGaveta}>
                 {`Ver ${totalTccs} ${totalTccs === 1 ? "TCC" : "TCCs"}`}
               </button>
             </div>
@@ -383,12 +418,16 @@ export function DashboardIndicadoresView() {
       )}
 
       {intervaloInvalido && (
-        <Alerta tom="erro">A data final é anterior à inicial. Ajuste o intervalo: “Até” precisa ser igual ou depois de “De”.</Alerta>
+        <Alerta tom="erro">A data final deve ser igual ou posterior à data inicial.</Alerta>
       )}
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
 
-      {carregando && <div className="carregando">Carregando painel de indicadores...</div>}
+      {carregando && (
+        <div className="carregando" role="status" aria-live="polite">
+          Carregando painel de indicadores...
+        </div>
+      )}
 
       {!carregando && !erro && !intervaloInvalido && semDados && (
         <>
@@ -450,7 +489,7 @@ export function DashboardIndicadoresView() {
 
       {!carregando && !erro && !intervaloInvalido && !semDados && metricas && (
         <>
-          <p className="dashboard-resumo">
+          <p className="dashboard-resumo" aria-live="polite">
             <strong>
               Mostrando {totalTccs} {totalTccs === 1 ? "TCC" : "TCCs"}
             </strong>
