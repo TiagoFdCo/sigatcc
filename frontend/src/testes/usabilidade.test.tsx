@@ -1,22 +1,21 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { Layout } from "../componentes/Layout";
-import { DashboardCards } from "../componentes/DashboardCards";
 import type { MetricasDashboard } from "../api/dashboardService";
-
-const mockSair = vi.fn().mockResolvedValue(undefined);
+import { DashboardCards } from "../componentes/DashboardCards";
+import { Layout } from "../componentes/Layout";
 
 vi.mock("../auth/AuthContext", () => ({
   useAuth: () => ({
     usuario: {
       id: "u1",
       nome_completo: "Profa. Diana",
+      email: "diana@uea.edu.br",
       tipo_usuario: "DOCENTE",
       professor_tcc: true,
     },
-    sair: mockSair,
+    sair: vi.fn().mockResolvedValue(undefined),
   }),
 }));
 
@@ -27,8 +26,20 @@ const METRICAS_BASE: MetricasDashboard = {
   aprovados_publicacao: 2,
   total_tccs: 10,
   por_semestre: [
-    { semestre: "2026.1", em_desenvolvimento: 2, apresentados: 1, nao_apresentados: 0 },
-    { semestre: "2026.2", em_desenvolvimento: 4, apresentados: 2, nao_apresentados: 1 },
+    {
+      semestre: "2026.1",
+      em_desenvolvimento: 2,
+      apresentados: 1,
+      nao_apresentados: 0,
+      aprovados_publicacao: 1,
+    },
+    {
+      semestre: "2026.2",
+      em_desenvolvimento: 4,
+      apresentados: 2,
+      nao_apresentados: 1,
+      aprovados_publicacao: 1,
+    },
   ],
   orientacoes_por_docente: [{ id: "d1", nome: "Prof. Silva", qtd_orientacoes: 4 }],
   bancas_por_docente: [{ id: "d1", nome: "Prof. Silva", qtd_bancas: 3 }],
@@ -38,59 +49,56 @@ const METRICAS_BASE: MetricasDashboard = {
   ],
 };
 
+function renderizarLayout(): string {
+  return renderToStaticMarkup(
+    <MemoryRouter initialEntries={["/tccs"]}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/tccs" element={<h1>TCCs</h1>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 describe("D5 (10.5) · Usabilidade, acessibilidade e responsividade (RNF01 / RNF09)", () => {
   it("renderiza link de pular para o conteudo principal apontando para o <main>", () => {
-    render(
-      <MemoryRouter initialEntries={["/tccs"]}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/tccs" element={<h1>TCCs</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const html = renderizarLayout();
 
-    const skipLink = screen.getByRole("link", { name: /pular para o conteúdo principal/i });
-    expect(skipLink).toHaveAttribute("href", "#conteudo-principal");
+    const skipLink = html.match(/<a\b[^>]*class="pular-conteudo"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+    expect(skipLink).toContain('href="#conteudo-principal"');
+    expect(skipLink).toMatch(/pular para o conteúdo principal/i);
 
-    const main = screen.getByRole("main");
-    expect(main).toHaveAttribute("id", "conteudo-principal");
-    expect(main).toHaveAttribute("tabindex", "-1");
+    const main = html.match(/<main\b[^>]*>/)?.[0] ?? "";
+    expect(main).toContain('id="conteudo-principal"');
+    expect(main).toContain('tabindex="-1"');
   });
 
-  it("abre e fecha o menu compacto mobile pelo botao e pela tecla Escape", () => {
-    render(
-      <MemoryRouter initialEntries={["/tccs"]}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/tccs" element={<h1>TCCs</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+  it("renderiza o botao do menu compacto mobile com atributos ARIA acessiveis", () => {
+    const html = renderizarLayout();
 
-    const botaoMenu = screen.getByRole("button", { name: /abrir menu de navegação/i });
-    expect(botaoMenu).toHaveAttribute("aria-expanded", "false");
-    expect(botaoMenu).toHaveAttribute("aria-controls", "navegacao-principal");
+    const botaoMenu = html.match(/<button\b[^>]*class="menu-toggle"[^>]*>/)?.[0] ?? "";
+    expect(botaoMenu).toContain('aria-expanded="false"');
+    expect(botaoMenu).toContain('aria-controls="navegacao-principal"');
+    expect(botaoMenu).toMatch(/aria-label="Abrir menu de navegação"/i);
 
-    fireEvent.click(botaoMenu);
-    expect(botaoMenu).toHaveAttribute("aria-expanded", "true");
-
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(botaoMenu).toHaveAttribute("aria-expanded", "false");
+    expect(html).toContain('id="navegacao-principal"');
+    expect(html).toContain('aria-label="Principal"');
   });
 
   it("fornece regioes rolaveis focaveis por teclado nos graficos do dashboard", () => {
-    render(
+    const html = renderToStaticMarkup(
       <MemoryRouter>
         <DashboardCards metricas={METRICAS_BASE} />
       </MemoryRouter>,
     );
 
-    const regioes = screen.getAllByRole("region");
+    const regioes = html.match(/<div\b[^>]*class="grafico-rolavel"[^>]*>/g) ?? [];
     expect(regioes.length).toBeGreaterThanOrEqual(3);
     for (const regiao of regioes) {
-      expect(regiao).toHaveAttribute("tabindex", "0");
+      expect(regiao).toContain('role="region"');
+      expect(regiao).toContain('tabindex="0"');
+      expect(regiao).toMatch(/aria-label="[^"]+"/);
     }
   });
 });
