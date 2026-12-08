@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import type { MetricasDashboard } from "../api/dashboardService";
+import type { DefesasDoDia, MetricasDashboard } from "../api/dashboardService";
 import { formatarDataPura } from "../util/rotulos";
 
 interface DashboardCardsProps {
@@ -45,7 +45,7 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
   const maxDefesasDia = Math.max(1, ...defesasPorDia.map((d) => d.total));
   const totalDefesasRealizadas = defesasPorDia.reduce((acc, d) => acc + d.realizadas, 0);
   const totalDefesasAgendadas = defesasPorDia.reduce((acc, d) => acc + d.agendadas, 0);
-  const diaPico = defesasPorDia.reduce<(typeof defesasPorDia)[number] | null>(
+  const diaPico = defesasPorDia.reduce<DefesasDoDia | null>(
     (melhor, atual) => (!melhor || atual.total > melhor.total ? atual : melhor),
     null,
   );
