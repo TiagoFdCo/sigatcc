@@ -20,6 +20,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 TIPO_LOCAL = {"PRESENCIAL": "Presencial", "REMOTO": "Remoto"}
 SITUACAO = {"REALIZADA": "Realizada", "AGENDADA": "Agendada"}
+LINHAS_POR_BLOCO = 20
+# Colunas de uma palavra so (data, horas, modalidade, situacao): texto simples,
+# sem Paragraph, que e o que mais pesa na geracao do PDF.
+COLUNAS_CURTAS = {0, 1, 2, 7, 9}
 COLUNAS = [
     "Data",
     "Início",
@@ -34,6 +38,21 @@ COLUNAS = [
 ]
 LARGURAS_XLSX = [12, 8, 8, 48, 28, 28, 26, 12, 34, 12]
 VERDE = "1F6F4A"
+
+
+class _ParagrafoComCache(Paragraph):
+    """Paragraph que nao refaz a quebra de linhas quando a largura nao muda.
+
+    O reportlab chama wrap() varias vezes por celula (calculo da tabela, quebra
+    de pagina, desenho); com milhares de celulas isso domina o tempo do PDF.
+    """
+
+    _ultima = None
+
+    def wrap(self, largura, altura):
+        if self._ultima is None or self._ultima[0] != largura:
+            self._ultima = (largura, super().wrap(largura, altura))
+        return self._ultima[1]
 
 
 def _data(iso):
@@ -130,7 +149,7 @@ def gerar_pdf(relatorio, filtros_txt, gerado_em, gerado_por, nome_do_curso=str):
     )
 
     def p(texto, estilo=celula):
-        return Paragraph(escape(str(texto)), estilo)
+        return _ParagrafoComCache(escape(str(texto)), estilo)
 
     historia = [Paragraph("SIGATCC · Relatório de defesas", titulo)]
     for rotulo, valor in filtros_txt:
@@ -144,29 +163,39 @@ def gerar_pdf(relatorio, filtros_txt, gerado_em, gerado_por, nome_do_curso=str):
     )
     historia.append(Spacer(1, 0.4 * cm))
 
-    linhas = [[p(c, cab) for c in COLUNAS]]
-    linhas += [[p(v) for v in linha] for linha in _linhas(relatorio, nome_do_curso)]
-    if len(linhas) == 1:
+    dados = list(_linhas(relatorio, nome_do_curso))
+    if not dados:
         historia.append(Paragraph("Nenhuma defesa para esses filtros.", normal))
     else:
-        larguras = [1.9, 1.4, 1.4, 5.6, 3.4, 3.4, 3.0, 1.9, 3.4, 1.9]
-        tabela = Table(linhas, colWidths=[x * cm for x in larguras], repeatRows=1)
-        tabela.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#" + VERDE)),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#BBBBBB")),
-                    (
-                        "ROWBACKGROUNDS",
-                        (0, 1),
-                        (-1, -1),
-                        [colors.white, colors.HexColor("#F3F7F5")],
-                    ),
-                ]
-            )
+        larguras = [x * cm for x in [1.9, 1.4, 1.4, 5.6, 3.4, 3.4, 3.0, 1.9, 3.4, 1.9]]
+        estilo_tabela = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#" + VERDE)),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7.5),
+                ("LEADING", (0, 1), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#BBBBBB")),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#F3F7F5")],
+                ),
+            ]
         )
-        historia.append(tabela)
+        # Varias tabelas pequenas, cada uma com o cabecalho: o reportlab refaz o
+        # layout da tabela inteira a cada quebra de pagina, e uma tabela unica de
+        # milhares de linhas fica lenta (RNF04: ate 10 s).
+        for inicio in range(0, len(dados), LINHAS_POR_BLOCO):
+            bloco = [[p(c, cab) for c in COLUNAS]]
+            bloco += [
+                [str(v) if n in COLUNAS_CURTAS else p(v) for n, v in enumerate(linha)]
+                for linha in dados[inicio : inicio + LINHAS_POR_BLOCO]
+            ]
+            tabela = Table(bloco, colWidths=larguras, repeatRows=1)
+            tabela.setStyle(estilo_tabela)
+            historia.append(tabela)
 
     def rodape(canvas, doc):
         canvas.saveState()
