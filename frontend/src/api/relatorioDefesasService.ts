@@ -1,4 +1,4 @@
-import { api } from "./cliente";
+import { api, baixar, type ArquivoBaixado } from "./cliente";
 import type { TipoLocal } from "./tipos";
 import { nomeDoCurso } from "../util/rotulos";
 
@@ -196,4 +196,41 @@ export async function getRelatorioDefesas(filtros: FiltrosRelatorioDefesas): Pro
   return api<RelatorioDefesas>("/relatorios/defesas/", {
     params: Object.keys(params).length > 0 ? params : undefined,
   });
+}
+
+export type FormatoExportacao = "xlsx" | "pdf";
+
+/** Consulta GET /api/relatorios/defesas/exportar/ (D2 8.4): o arquivo com os filtros ativos. */
+export async function exportarRelatorioDefesas(
+  filtros: FiltrosRelatorioDefesas,
+  formato: FormatoExportacao,
+): Promise<ArquivoBaixado> {
+  return baixar(
+    "/relatorios/defesas/exportar/",
+    { ...construirParams(filtros), formato },
+    `relatorio-defesas.${formato}`,
+  );
+}
+
+/**
+ * D2 (8.4): leva os filtros do dashboard para o relatório de defesas, onde fica a
+ * exportação. Semestre e intervalo passam iguais; "últimos 5 semestres" e "sem
+ * período" caem no semestre atual do relatório. A área não existe no relatório.
+ */
+export function buscaDoRelatorioPeloDashboard(filtros: {
+  curso?: string;
+  periodo?: string;
+  data_inicio?: string;
+  data_fim?: string;
+}): string {
+  const busca = new URLSearchParams();
+  if (filtros.periodo === "PERSONALIZADO" && filtros.data_inicio && filtros.data_fim) {
+    busca.set("de", filtros.data_inicio);
+    busca.set("ate", filtros.data_fim);
+  } else if (filtros.periodo && /^\d{4}\.[12]$/.test(filtros.periodo)) {
+    busca.set("semestre", filtros.periodo);
+  }
+  if (filtros.curso) busca.set("curso", filtros.curso);
+  const texto = busca.toString();
+  return texto ? `?${texto}` : "";
 }

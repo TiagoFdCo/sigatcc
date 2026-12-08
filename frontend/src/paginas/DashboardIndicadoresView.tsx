@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/cliente";
 import {
@@ -8,6 +8,7 @@ import {
   type FiltrosDashboard,
   type MetricasDashboard,
 } from "../api/dashboardService";
+import { buscaDoRelatorioPeloDashboard } from "../api/relatorioDefesasService";
 import type { Area, Curso } from "../api/tipos";
 import { Alerta } from "../componentes/Alerta";
 import { DashboardCards } from "../componentes/DashboardCards";
@@ -42,7 +43,6 @@ export function DashboardIndicadoresView() {
   const [metricas, setMetricas] = useState<MetricasDashboard | null>(null);
   const [carregando, setCarregando] = useState<boolean>(true);
   const [erro, setErro] = useState<string>("");
-  const [avisoExportacao, setAvisoExportacao] = useState<boolean>(false);
   const [gavetaAberta, setGavetaAberta] = useState<boolean>(false);
 
   const semestresDisponiveis = useMemo(() => [...listarUltimosSemestres(5)].reverse(), []);
@@ -287,11 +287,11 @@ export function DashboardIndicadoresView() {
           </p>
         </div>
 
-        <button
-          type="button"
+        {/* D2 (8.4): a exportação fica no relatório de defesas, que recebe os filtros daqui */}
+        <Link
+          to={`/relatorios/defesas${buscaDoRelatorioPeloDashboard(filtros)}`}
           className="botao-secundario"
-          disabled={semDados || carregando || intervaloInvalido}
-          onClick={() => setAvisoExportacao(true)}
+          title="Abre o relatório de defesas com o mesmo curso e período, para baixar em planilha ou PDF"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -303,14 +303,8 @@ export function DashboardIndicadoresView() {
             />
           </svg>
           Exportar PDF ou planilha
-        </button>
+        </Link>
       </header>
-
-      {avisoExportacao && (
-        <Alerta tom="info">
-          A exportação em PDF ou planilha com os filtros ativos será conectada ao endpoint do pacote 8.4 (D2).
-        </Alerta>
-      )}
 
       {/* Barra compacta de filtros no celular (360-390 px) */}
       <div className="filtros-mobile-barra">

@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { api } from "../api/cliente";
+import { api, ErroApi, salvarArquivo } from "../api/cliente";
 import {
   anoAtual,
+  exportarRelatorioDefesas,
   formatarDiaCabecalho,
   formatarHorarioIso,
   formatarMesRotulo,
@@ -15,6 +16,7 @@ import {
   semestreAtual,
   siglaDoCurso,
   type FiltrosRelatorioDefesas,
+  type FormatoExportacao,
   type RelatorioDefesas as DadosRelatorioDefesas,
   type SituacaoDefesa,
   type TipoPeriodoRelatorio,
@@ -93,7 +95,8 @@ export function RelatorioDefesas() {
   const [relatorio, setRelatorio] = useState<DadosRelatorioDefesas | null>(null);
   const [carregando, setCarregando] = useState<boolean>(true);
   const [erro, setErro] = useState<string>("");
-  const [avisoExportacao, setAvisoExportacao] = useState<string | null>(null);
+  const [exportando, setExportando] = useState<FormatoExportacao | null>(null);
+  const [erroExportacao, setErroExportacao] = useState<string>("");
 
   const intervaloInvalido = Boolean(
     filtros.tipoPeriodo === "INTERVALO" &&
@@ -124,8 +127,20 @@ export function RelatorioDefesas() {
   const chaveFiltros = params.toString();
 
   useEffect(() => {
-    setAvisoExportacao(null);
+    setErroExportacao("");
   }, [chaveFiltros]);
+
+  async function exportar(formato: FormatoExportacao) {
+    setExportando(formato);
+    setErroExportacao("");
+    try {
+      salvarArquivo(await exportarRelatorioDefesas(filtros, formato));
+    } catch (e) {
+      setErroExportacao(e instanceof ErroApi ? e.message : "Não foi possível gerar o arquivo. Tente de novo.");
+    } finally {
+      setExportando(null);
+    }
+  }
 
   useEffect(() => {
     if (!podeAcessar) {
@@ -232,6 +247,7 @@ export function RelatorioDefesas() {
   );
 
   const exportacaoDesabilitada =
+    exportando !== null ||
     carregando || intervaloInvalido || intervaloIncompleto || Boolean(erro) || !relatorio || relatorio.total === 0;
 
   const qtdDias = relatorio?.dias.length ?? 0;
@@ -249,28 +265,26 @@ export function RelatorioDefesas() {
             type="button"
             className="botao-secundario"
             disabled={exportacaoDesabilitada}
-            onClick={() => setAvisoExportacao("Planilha (.xlsx)")}
+            aria-busy={exportando === "xlsx"}
+            onClick={() => exportar("xlsx")}
           >
             <IconeDownload />
-            Planilha (.xlsx)
+            {exportando === "xlsx" ? "Gerando planilha…" : "Planilha (.xlsx)"}
           </button>
           <button
             type="button"
             className="botao"
             disabled={exportacaoDesabilitada}
-            onClick={() => setAvisoExportacao("PDF")}
+            aria-busy={exportando === "pdf"}
+            onClick={() => exportar("pdf")}
           >
             <IconeDownload />
-            PDF
+            {exportando === "pdf" ? "Gerando PDF…" : "PDF"}
           </button>
         </div>
       </header>
 
-      {avisoExportacao && (
-        <Alerta tom="info">
-          A exportação em {avisoExportacao} com os filtros ativos será conectada ao endpoint do pacote 8.4 (D2).
-        </Alerta>
-      )}
+      {erroExportacao && <Alerta tom="erro">{erroExportacao}</Alerta>}
 
       <section className="cartao relatorio-filtros" aria-label="Filtros do relatório">
         <div className="campo relatorio-campo-periodo">
@@ -557,8 +571,8 @@ export function RelatorioDefesas() {
       )}
 
       <p className="campo-ajuda">
-        A exportação está disponível para Professor de TCC, Orientador de TCC e Secretaria de Curso e leva os mesmos
-        filtros da tela.
+        A exportação (planilha ou PDF) está disponível para docentes, Secretaria de Curso e administração e leva os
+        mesmos filtros da tela.
       </p>
     </div>
   );
