@@ -19,8 +19,6 @@ export interface FiltrosRelatorioDefesas {
 export interface PeriodoRelatorio {
   inicio: string;
   fim: string;
-  rotulo?: string;
-  tipo?: string;
 }
 
 export interface DefesaRelatorioItem {
@@ -71,8 +69,11 @@ const MESES = [
 
 const SIGLAS_CURSOS: Record<string, string> = {
   ENG_COMPUTACAO: "ECP",
+  "Engenharia de Computação": "ECP",
   SISTEMAS_INFORMACAO: "SI",
+  "Sistemas de Informação": "SI",
   LICENCIATURA_COMPUTACAO: "LIC",
+  "Licenciatura em Computação": "LIC",
 };
 
 function doisDigitos(n: number): string {
@@ -164,12 +165,12 @@ export function formatarMesRotulo(mesIso: string): string {
 }
 
 /** Retorna sigla curta do curso para a tabela (ECP, SI, LIC), com fallback para nomeDoCurso. */
-export function siglaDoCurso(codigo: string | null | undefined): string {
-  if (!codigo) return "—";
-  return SIGLAS_CURSOS[codigo] ?? nomeDoCurso(codigo);
+export function siglaDoCurso(curso: string | null | undefined): string {
+  if (!curso) return "—";
+  return SIGLAS_CURSOS[curso] ?? nomeDoCurso(curso);
 }
 
-function construirParams(filtros: FiltrosRelatorioDefesas): Record<string, string> {
+export function construirParams(filtros: FiltrosRelatorioDefesas): Record<string, string> {
   const params: Record<string, string> = {};
 
   if (filtros.tipoPeriodo === "MES" && filtros.mes) {
