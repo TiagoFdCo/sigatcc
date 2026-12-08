@@ -34,3 +34,7 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# D5: saidas dos testes de carga e seguranca (anexar ao relatorio, nao versionar)
+testes-carga/resultado-*.json
+testes-carga/seguranca-*.txt
