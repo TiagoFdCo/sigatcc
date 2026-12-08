@@ -48,6 +48,8 @@ export type Tcc = {
   pode_editar: boolean;
   /** D11 (5.4): o orientador ja enviou o PDF do TCC. */
   tem_arquivo: boolean;
+  /** D3a (9.1): link do trabalho (ou DOI) para a consulta publica. */
+  link_externo: string | null;
 };
 
 export type HistoricoStatus = {
@@ -278,3 +280,28 @@ export type PerfilAluno = {
   areas_interesse: Area[];
   meu_tcc: Tcc | null;
 };
+
+/* D3b (9.2): consulta publica, sem login */
+export type TccPublico = {
+  id: string;
+  titulo: string;
+  subtitulo: string | null;
+  autor_nome: string;
+  orientador_nome: string;
+  coorientador_nome: string | null;
+  curso_nome: string;
+  area_nome: string;
+  modalidade: Modalidade;
+  ano: number;
+  link: string | null;
+  texto_completo: boolean;
+};
+
+export type PaginaConsultaPublica = {
+  total: number;
+  pagina: number;
+  por_pagina: number;
+  resultados: TccPublico[];
+};
+
+export type FiltrosPublicos = { cursos: Area[]; areas: Area[]; anos: number[] };

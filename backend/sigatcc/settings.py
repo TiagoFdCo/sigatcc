@@ -109,6 +109,10 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # D3b (9.2): a consulta publica nao tem login; limite por IP contra raspagem
+    "DEFAULT_THROTTLE_RATES": {
+        "consulta_publica": os.environ.get("THROTTLE_CONSULTA_PUBLICA", "120/min"),
+    },
 }
 
 # RNF02: sessao de 30 min. O access dura 15 min e o refresh 30 min; como o refresh

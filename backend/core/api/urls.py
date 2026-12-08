@@ -10,6 +10,12 @@ from core.api.avaliacao import (
     CorrecaoNotaView,
     SubstituicaoView,
 )
+from core.api.publico import (
+    ArquivoPublicoView,
+    ConsultaPublicaView,
+    FiltrosPublicosView,
+    TccPublicoView,
+)
 from core.api.relatorios import ExportarRelatorioDefesasView, RelatorioDefesasView
 from core.api.views import (
     AcessoExternoView,
@@ -72,6 +78,15 @@ urlpatterns = [
         ExportarRelatorioDefesasView.as_view(),
         name="relatorio-defesas-exportar",
     ),
+    # D3b (9.2): consulta publica, sem login
+    path("publico/tccs/", ConsultaPublicaView.as_view(), name="publico-tccs"),
+    path("publico/tccs/<uuid:tcc_id>/", TccPublicoView.as_view(), name="publico-tcc"),
+    path(
+        "publico/tccs/<uuid:tcc_id>/arquivo/",
+        ArquivoPublicoView.as_view(),
+        name="publico-tcc-arquivo",
+    ),
+    path("publico/filtros/", FiltrosPublicosView.as_view(), name="publico-filtros"),
     # C16 (4.6): membro externo
     path("membros-externos/", MembroExternoView.as_view(), name="membro-externo"),
     path(

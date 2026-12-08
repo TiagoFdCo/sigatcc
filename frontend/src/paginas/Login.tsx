@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { ErroApi } from "../api/cliente";
 import { useAuth } from "../auth/AuthContext";
@@ -112,6 +112,9 @@ export function Login() {
             {enviando ? "Entrando…" : "Entrar"}
           </button>
         </form>
+        <p className="login-consulta">
+          <Link to="/consulta">Consultar TCCs publicados</Link> · sem login
+        </p>
       </main>
     </div>
   );

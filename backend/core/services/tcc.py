@@ -13,6 +13,7 @@ from core.models import (
     Publicacao,
     StatusTCC,
 )
+from core.services import visibilidade as regras_visibilidade
 from core.services.auditoria import registrar
 
 # Para onde cada status pode ir. Status fora do dicionario sao finais.
@@ -37,6 +38,7 @@ CAMPOS_EDITAVEIS = (
     "area_conhecimento",
     "modalidade",
     "visibilidade",
+    "link_externo",
     "orientador",
     "coorientador",
 )
@@ -66,6 +68,11 @@ def cadastrar_tcc(*, dados, usuario):
     # RD05: um TCC ativo por aluno e curso (o banco tambem garante)
     if TCC.objects.filter(autor=autor, curso=autor.curso, ativo=True).exists():
         raise ValidationError({"autor": "O aluno já tem um TCC ativo neste curso."})
+    # D3a (9.1): no cadastro ainda nao ha PDF; texto completo so depois do envio
+    regras_visibilidade.validar(
+        TCC(link_externo=dados.get("link_externo")),
+        visibilidade=dados.get("visibilidade"),
+    )
 
     tcc = TCC.objects.create(
         **dados, curso=autor.curso, status=StatusTCC.EM_DESENVOLVIMENTO
@@ -102,6 +109,19 @@ def atualizar_tcc(*, tcc_id, dados, usuario):
             raise ValidationError(
                 {"modalidade": "TCC com banca cadastrada não muda de modalidade."}
             )
+
+    # D3a (9.1): visibilidade publica exige link/DOI (metadados) ou o PDF
+    if "visibilidade" in dados or "link_externo" in dados:
+        regras_visibilidade.validar(
+            TCC(
+                pk=tcc.pk,
+                visibilidade=tcc.visibilidade,
+                link_externo=tcc.link_externo,
+                arquivo_tcc_path=tcc.arquivo_tcc_path,
+            ),
+            visibilidade=dados.get("visibilidade"),
+            link_externo=dados.get("link_externo", ...),
+        )
 
     alterados = []
     for campo in CAMPOS_EDITAVEIS:

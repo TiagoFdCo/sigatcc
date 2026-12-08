@@ -8,6 +8,7 @@ import { Auditoria } from "./paginas/Auditoria";
 import { AvaliacaoBanca } from "./paginas/AvaliacaoBanca";
 import { BancaFormulario } from "./paginas/BancaFormulario";
 import { BuscarOrientador } from "./paginas/BuscarOrientador";
+import { ConsultaPublica } from "./paginas/ConsultaPublica";
 import { Convites } from "./paginas/Convites";
 import { DashboardIndicadoresView } from "./paginas/DashboardIndicadoresView";
 import { Login } from "./paginas/Login";
@@ -37,6 +38,8 @@ export function Rotas() {
       <Route path="/convites/responder" element={<ResponderConvite />} />
       {/* C16: leitura do TCC pelo membro externo, pelo token do e-mail */}
       <Route path="/acesso-externo/:token" element={<AcessoExterno />} />
+      {/* D3b (9.2): consulta publica dos TCCs, sem login */}
+      <Route path="/consulta" element={<ConsultaPublica />} />
       <Route element={<RotaProtegida />}>
         <Route element={<Layout />}>
           <Route index element={<Inicio />} />

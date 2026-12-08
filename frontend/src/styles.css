@@ -1893,3 +1893,45 @@ legend {
     border-bottom: none;
   }
 }
+
+/* ------------------------------------------------- consulta publica (D3b 9.2) */
+.consulta-topo {
+  justify-content: space-between;
+}
+
+.consulta-busca {
+  display: flex;
+  gap: 8px;
+}
+
+.consulta-busca input {
+  flex: 1;
+  min-width: 0;
+}
+
+.consulta-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consulta-titulo {
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.consulta-item .acoes {
+  flex-wrap: wrap;
+}
+
+.login-consulta {
+  margin-top: 16px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .consulta-busca {
+    flex-direction: column;
+  }
+}
