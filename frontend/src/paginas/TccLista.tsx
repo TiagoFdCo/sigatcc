@@ -12,7 +12,7 @@ import { MODALIDADES, STATUS, nomeDoCurso } from "../util/rotulos";
 const FILTROS = ["busca", "curso", "status", "modalidade"] as const;
 type Filtro = (typeof FILTROS)[number];
 
-/** B9b: listagem de TCCs ativos com busca e filtros (filtros ficam na URL). */
+/** B9b + D5 (10.5): listagem de TCCs ativos com busca, filtros e tabela rolavel acessivel. */
 export function TccLista() {
   const { podeEditar } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -53,6 +53,7 @@ export function TccLista() {
 
       <form
         role="search"
+        aria-label="Filtrar TCCs"
         className="cartao filtros"
         onSubmit={(e: FormEvent<HTMLFormElement>) => {
           e.preventDefault();
@@ -119,7 +120,7 @@ export function TccLista() {
 
       {erro && <Alerta>{erro.message}</Alerta>}
 
-      <div className="tabela-caixa">
+      <div className="tabela-caixa" role="region" tabIndex={0} aria-label="Lista de TCCs">
         <table className="tabela">
           <thead>
             <tr>
@@ -165,7 +166,7 @@ export function TccLista() {
         </table>
       </div>
       {!carregando && tccs && tccs.length > 0 && (
-        <p className="texto-suave">
+        <p className="texto-suave" aria-live="polite">
           {tccs.length} {tccs.length === 1 ? "TCC" : "TCCs"}
         </p>
       )}

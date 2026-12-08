@@ -82,7 +82,7 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
         {porSemestre.length > 0 && (
           <section className="cartao">
             <h2>TCCs em desenvolvimento por semestre</h2>
-            <div>
+            <div className="grafico-rolavel" role="region" tabIndex={0} aria-label="Gráfico de TCCs em desenvolvimento por semestre">
               <div
                 className="grafico-colunas"
                 role="img"
@@ -120,17 +120,23 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
               <h2>Apresentados × não apresentados</h2>
               <div className="grafico-legenda">
                 <span>
-                  <i className="legenda-cor-verde" />
+                  <i className="legenda-cor-verde" aria-hidden="true" />
                   Apresentados
                 </span>
                 <span>
-                  <i className="legenda-cor-aviso" />
+                  <i className="legenda-cor-aviso" aria-hidden="true" />
                   Não apresentados
                 </span>
               </div>
             </div>
-            <div>
-              <div className="grafico-colunas" role="img" aria-label="Apresentados e não apresentados por semestre">
+            <div className="grafico-rolavel" role="region" tabIndex={0} aria-label="Gráfico de apresentados e não apresentados por semestre">
+              <div
+                className="grafico-colunas"
+                role="img"
+                aria-label={`Apresentados e não apresentados por semestre: ${porSemestre
+                  .map((s) => `${s.semestre}: ${s.apresentados} apresentados, ${s.nao_apresentados} não apresentados`)
+                  .join("; ")}`}
+              >
                 {porSemestre.map((s) => {
                   const altAp = Math.round((s.apresentados / maxApresentacao) * 100);
                   const altNao = Math.round((s.nao_apresentados / maxApresentacao) * 100);
@@ -174,7 +180,7 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
                     <span className="grafico-docente-nome" title={doc.nome}>
                       {doc.nome}
                     </span>
-                    <div className="grafico-trilho">
+                    <div className="grafico-trilho" aria-hidden="true">
                       <div
                         className="grafico-preenchimento-verde"
                         style={{ width: `${qtd > 0 ? Math.max(4, largura) : 0}%` }}
@@ -205,7 +211,7 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
                       <span className="grafico-docente-nome" title={doc.nome}>
                         {doc.nome}
                       </span>
-                      <div className="grafico-trilho">
+                      <div className="grafico-trilho" aria-hidden="true">
                         <div
                           className={acimaDaMedia ? "grafico-preenchimento-aviso" : "grafico-preenchimento-verde"}
                           style={{ width: `${qtd > 0 ? Math.max(4, largura) : 0}%` }}
@@ -218,11 +224,11 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
               </div>
               <div className="grafico-legenda">
                 <span>
-                  <i className="legenda-cor-aviso" />
+                  <i className="legenda-cor-aviso" aria-hidden="true" />
                   Acima da média do recorte ({mediaBancas} {mediaBancas === 1 ? "banca" : "bancas"})
                 </span>
                 <span>
-                  <i className="legenda-cor-verde" />
+                  <i className="legenda-cor-verde" aria-hidden="true" />
                   Na média ou abaixo
                 </span>
               </div>
@@ -255,11 +261,11 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
               </div>
               <div className="grafico-legenda">
                 <span>
-                  <i className="legenda-cor-verde" />
+                  <i className="legenda-cor-verde" aria-hidden="true" />
                   Defesa em banca · {totalPorBanca} ({pctBanca}%)
                 </span>
                 <span>
-                  <i className="legenda-cor-roxo" />
+                  <i className="legenda-cor-roxo" aria-hidden="true" />
                   Publicação aprovada · {totalPorPublicacao} ({pctPublicacao}%)
                 </span>
               </div>
@@ -279,7 +285,7 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
             <p className="vazio">Nenhuma defesa realizada ou agendada neste recorte.</p>
           ) : (
             <>
-              <div>
+              <div className="grafico-rolavel" role="region" tabIndex={0} aria-label="Gráfico de defesas por dia">
                 <div
                   className="defesas-dia-colunas"
                   role="img"
@@ -332,11 +338,11 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
               </div>
               <div className="grafico-legenda">
                 <span>
-                  <i className="legenda-cor-verde" />
+                  <i className="legenda-cor-verde" aria-hidden="true" />
                   Realizadas · {totalDefesasRealizadas}
                 </span>
                 <span>
-                  <i className="legenda-cor-verde-claro" />
+                  <i className="legenda-cor-verde-claro" aria-hidden="true" />
                   Agendadas · {totalDefesasAgendadas}
                 </span>
                 {diaPico && defesasPorDia.length <= 10 && (

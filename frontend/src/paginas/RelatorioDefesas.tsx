@@ -62,7 +62,7 @@ function IconeDownload() {
   );
 }
 
-/** D1 (8.5): Relatorio de defesas realizadas e agendadas por dia (RBN52). */
+/** D1 (8.5) + D5 (10.5): Relatorio de defesas realizadas e agendadas por dia (RBN52 / RNF01). */
 export function RelatorioDefesas() {
   const { usuario } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -274,8 +274,10 @@ export function RelatorioDefesas() {
 
       <section className="cartao relatorio-filtros" aria-label="Filtros do relatório">
         <div className="campo relatorio-campo-periodo">
-          <span className="rotulo">Período</span>
-          <div className="segmentado" role="group" aria-label="Período">
+          <span id="rotulo-periodo-relatorio" className="rotulo">
+            Período
+          </span>
+          <div className="segmentado" role="group" aria-labelledby="rotulo-periodo-relatorio">
             {OPCOES_PERIODO.map((opcao) => {
               const ativo = filtros.tipoPeriodo === opcao.valor;
               return (
@@ -415,7 +417,11 @@ export function RelatorioDefesas() {
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
 
-      {carregando && <p className="carregando">Carregando relatório de defesas…</p>}
+      {carregando && (
+        <p className="carregando" role="status" aria-live="polite">
+          Carregando relatório de defesas…
+        </p>
+      )}
 
       {semDefesas && (
         <section className="cartao estado-vazio estado-vazio-tracejado">
@@ -459,7 +465,7 @@ export function RelatorioDefesas() {
 
       {!carregando && !erro && !intervaloInvalido && !intervaloIncompleto && relatorio && relatorio.total > 0 && (
         <>
-          <p className="dashboard-resumo">
+          <p className="dashboard-resumo" aria-live="polite">
             <strong>
               {relatorio.total} {relatorio.total === 1 ? "defesa" : "defesas"}
             </strong>{" "}
@@ -475,17 +481,17 @@ export function RelatorioDefesas() {
             {filtros.situacao === "AGENDADA" && " · somente agendadas"}
           </p>
 
-          <div className="tabela-caixa">
+          <div className="tabela-caixa" role="region" tabIndex={0} aria-label="Tabela de defesas por dia">
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Horário</th>
-                  <th>TCC</th>
-                  <th>Autor</th>
-                  <th>Curso</th>
-                  <th>Orientador</th>
-                  <th>Local</th>
-                  <th>Situação</th>
+                  <th scope="col">Horário</th>
+                  <th scope="col">TCC</th>
+                  <th scope="col">Autor</th>
+                  <th scope="col">Curso</th>
+                  <th scope="col">Orientador</th>
+                  <th scope="col">Local</th>
+                  <th scope="col">Situação</th>
                 </tr>
               </thead>
               <tbody>
@@ -518,7 +524,7 @@ export function RelatorioDefesas() {
                           <td>
                             {defesa.tipo_local === "REMOTO" ? (
                               ehLinkRemoto ? (
-                                <a href={defesa.local} target="_blank" rel="noreferrer" title={defesa.local}>
+                                <a href={defesa.local} target="_blank" rel="noopener noreferrer" title={defesa.local}>
                                   Remota
                                 </a>
                               ) : (
