@@ -13,6 +13,7 @@ import { DashboardIndicadoresView } from "./paginas/DashboardIndicadoresView";
 import { Login } from "./paginas/Login";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
 import { PerfilAluno } from "./paginas/PerfilAluno";
+import { RelatorioDefesas } from "./paginas/RelatorioDefesas";
 import { ResponderConvite } from "./paginas/ResponderConvite";
 import { Solicitacoes } from "./paginas/Solicitacoes";
 import { TccDetalhe } from "./paginas/TccDetalhe";
@@ -41,6 +42,9 @@ export function Rotas() {
           <Route path="/meu-perfil" element={<PerfilAluno />} />
           <Route path="/tccs" element={<TccLista />} />
           <Route path="/indicadores" element={<DashboardIndicadoresView />} />
+          {/* D1 (8.5): relatório de defesas por dia (RBN52) */}
+          <Route path="/relatorios/defesas" element={<RelatorioDefesas />} />
+          <Route path="/relatorios" element={<Navigate to="/relatorios/defesas" replace />} />
           <Route path="/tccs/novo" element={<TccFormulario />} />
           <Route path="/tccs/:id" element={<TccDetalhe />} />
           <Route path="/tccs/:id/editar" element={<TccFormulario />} />

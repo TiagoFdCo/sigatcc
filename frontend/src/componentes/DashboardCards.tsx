@@ -1,8 +1,17 @@
-import type { MetricasDashboard } from "../api/dashboardService";
+import { Link } from "react-router-dom";
+
+import type { DefesasDoDia, MetricasDashboard } from "../api/dashboardService";
+import { formatarDataPura } from "../util/rotulos";
 
 interface DashboardCardsProps {
   metricas: MetricasDashboard;
   temPeriodoFiltrado?: boolean;
+}
+
+function diaMesCurto(dataIso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataIso);
+  if (!match) return dataIso;
+  return `${match[3]}/${match[2]}`;
 }
 
 export function DashboardCards({ metricas, temPeriodoFiltrado = false }: DashboardCardsProps) {
@@ -30,6 +39,16 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
   const maxBancas = Math.max(1, ...bancasOrdenadas.map((d) => d.qtd_bancas ?? 0));
   const somaBancas = bancasOrdenadas.reduce((acc, d) => acc + (d.qtd_bancas ?? 0), 0);
   const mediaBancas = bancasOrdenadas.length > 0 ? Math.round(somaBancas / bancasOrdenadas.length) : 0;
+
+  // RBN53: serie diaria de defesas (realizadas e agendadas) no recorte
+  const defesasPorDia = metricas.defesas_por_dia ?? [];
+  const maxDefesasDia = Math.max(1, ...defesasPorDia.map((d) => d.total));
+  const totalDefesasRealizadas = defesasPorDia.reduce((acc, d) => acc + d.realizadas, 0);
+  const totalDefesasAgendadas = defesasPorDia.reduce((acc, d) => acc + d.agendadas, 0);
+  const diaPico = defesasPorDia.reduce<DefesasDoDia | null>(
+    (melhor, atual) => (!melhor || atual.total > melhor.total ? atual : melhor),
+    null,
+  );
 
   const rotuloPeriodo = temPeriodoFiltrado ? " no período" : "";
 
@@ -243,6 +262,88 @@ export function DashboardCards({ metricas, temPeriodoFiltrado = false }: Dashboa
                   <i className="legenda-cor-roxo" />
                   Publicação aprovada · {totalPorPublicacao} ({pctPublicacao}%)
                 </span>
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* RBN53 (D1 8.5): Defesas por dia no periodo */}
+        <section className="cartao">
+          <div className="grafico-cabecalho">
+            <h2>Defesas por dia</h2>
+            <Link to="/relatorios/defesas" className="link-relatorio">
+              Ver relatório completo
+            </Link>
+          </div>
+          {defesasPorDia.length === 0 ? (
+            <p className="vazio">Nenhuma defesa realizada ou agendada neste recorte.</p>
+          ) : (
+            <>
+              <div>
+                <div
+                  className="defesas-dia-colunas"
+                  role="img"
+                  aria-label={`Defesas por dia: ${defesasPorDia
+                    .map((d) => `${formatarDataPura(d.data)}: ${d.total}`)
+                    .join(", ")}`}
+                >
+                  {defesasPorDia.map((dia) => {
+                    const alturaTotal = Math.max(8, Math.round((dia.total / maxDefesasDia) * 100));
+                    const pctRealizadas = dia.total > 0 ? Math.round((dia.realizadas / dia.total) * 100) : 0;
+                    const pctAgendadas = dia.total > 0 ? 100 - pctRealizadas : 0;
+                    const descricao = `${formatarDataPura(dia.data)}: ${dia.total} ${
+                      dia.total === 1 ? "defesa" : "defesas"
+                    } (${dia.realizadas} ${dia.realizadas === 1 ? "realizada" : "realizadas"}, ${dia.agendadas} ${
+                      dia.agendadas === 1 ? "agendada" : "agendadas"
+                    })`;
+                    return (
+                      <div key={dia.data} className="defesas-dia-col" title={descricao}>
+                        <span>{dia.total}</span>
+                        <div className="defesas-dia-pilha" style={{ height: `${alturaTotal}%` }}>
+                          {dia.agendadas > 0 && (
+                            <div className="defesas-dia-agendadas" style={{ height: `${pctAgendadas}%` }} />
+                          )}
+                          {dia.realizadas > 0 && (
+                            <div className="defesas-dia-realizadas" style={{ height: `${pctRealizadas}%` }} />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {defesasPorDia.length <= 10 ? (
+                  <div className="grafico-eixo">
+                    {defesasPorDia.map((d) => (
+                      <span key={d.data}>{diaMesCurto(d.data)}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="defesas-dia-rodape campo-ajuda">
+                    <span>{diaMesCurto(defesasPorDia[0].data)}</span>
+                    {diaPico && (
+                      <span>
+                        pico: {diaPico.total} {diaPico.total === 1 ? "defesa" : "defesas"} em{" "}
+                        {diaMesCurto(diaPico.data)}
+                      </span>
+                    )}
+                    <span>{diaMesCurto(defesasPorDia[defesasPorDia.length - 1].data)}</span>
+                  </div>
+                )}
+              </div>
+              <div className="grafico-legenda">
+                <span>
+                  <i className="legenda-cor-verde" />
+                  Realizadas · {totalDefesasRealizadas}
+                </span>
+                <span>
+                  <i className="legenda-cor-verde-claro" />
+                  Agendadas · {totalDefesasAgendadas}
+                </span>
+                {diaPico && defesasPorDia.length <= 10 && (
+                  <span>
+                    Pico: {diaPico.total} em {diaMesCurto(diaPico.data)}
+                  </span>
+                )}
               </div>
             </>
           )}
