@@ -10,7 +10,7 @@ from core.api.avaliacao import (
     CorrecaoNotaView,
     SubstituicaoView,
 )
-from core.api.relatorios import RelatorioDefesasView
+from core.api.relatorios import ExportarRelatorioDefesasView, RelatorioDefesasView
 from core.api.views import (
     AcessoExternoView,
     AcessoViewSet,
@@ -65,6 +65,12 @@ urlpatterns = [
         "relatorios/defesas/",
         RelatorioDefesasView.as_view(),
         name="relatorio-defesas",
+    ),
+    # D2 (8.4): exportacao do relatorio de defesas (.xlsx ou PDF)
+    path(
+        "relatorios/defesas/exportar/",
+        ExportarRelatorioDefesasView.as_view(),
+        name="relatorio-defesas-exportar",
     ),
     # C16 (4.6): membro externo
     path("membros-externos/", MembroExternoView.as_view(), name="membro-externo"),
