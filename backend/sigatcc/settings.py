@@ -98,6 +98,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # SPA em outra origem (decisao do plano): so os dominios listados chamam a API
 CORS_ALLOWED_ORIGINS = _lista("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+# D2 (8.4): o front le o nome do arquivo exportado neste cabecalho
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 
 # --- API e autenticacao (B5) ---
 JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY", SECRET_KEY)

@@ -3,10 +3,12 @@
 Mesmo publico do dashboard (PainelDeGestao): docente, secretaria e administrador.
 """
 
+from django.http import HttpResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.api.permissions import PainelDeGestao
+from core.services import exportacao as servico_exportacao
 from core.services import relatorio as servico
 
 
@@ -20,3 +22,20 @@ class RelatorioDefesasView(APIView):
     def get(self, request):
         filtros = servico.ler_filtros(request.query_params)
         return Response(servico.relatorio_defesas(filtros))
+
+
+class ExportarRelatorioDefesasView(APIView):
+    """D2 (8.4): GET /api/relatorios/defesas/exportar/?formato=xlsx|pdf.
+
+    Aceita os mesmos filtros do relatorio (mes, semestre, ano, de/ate, curso e
+    situacao) e o mesmo publico. Devolve o arquivo para baixar.
+    """
+
+    permission_classes = [PainelDeGestao]
+
+    def get(self, request):
+        arquivo = servico_exportacao.exportar(request.query_params, request.user)
+        resposta = HttpResponse(arquivo.conteudo, content_type=arquivo.tipo)
+        resposta["Content-Disposition"] = f'attachment; filename="{arquivo.nome}"'
+        resposta["Cache-Control"] = "no-store"
+        return resposta
