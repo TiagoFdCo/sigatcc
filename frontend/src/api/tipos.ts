@@ -46,6 +46,8 @@ export type Tcc = {
   coorientador_nome: string | null;
   /** C17: o usuario logado pode editar este TCC (visao por perfil). */
   pode_editar: boolean;
+  /** D11 (5.4): o orientador ja enviou o PDF do TCC. */
+  tem_arquivo: boolean;
 };
 
 export type HistoricoStatus = {
