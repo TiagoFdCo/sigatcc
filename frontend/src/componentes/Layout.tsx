@@ -101,6 +101,11 @@ export function Layout() {
                   </NavLink>
                 </>
               )}
+              {usuario?.tipo_usuario === "DOCENTE" && (
+                <NavLink to="/perfil-docente" className="menu-item">
+                  Meu perfil
+                </NavLink>
+              )}
               {usuario?.tipo_usuario === "ALUNO" && (
                 <NavLink to="/orientadores" className="menu-item">
                   Buscar orientador

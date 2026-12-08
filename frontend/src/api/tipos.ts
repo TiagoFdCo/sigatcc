@@ -139,6 +139,17 @@ export type UsuarioGeral = {
 export type Curso = { id: string; nome: string; rotulo: string };
 export type Area = { id: string; nome: string };
 
+/** C2b (4.3): "Meu perfil" do docente (GET/PATCH /docentes/meu-perfil/). */
+export type PerfilDocente = {
+  id: string;
+  nome_completo: string;
+  email: string;
+  departamento: string | null;
+  professor_tcc: boolean;
+  aceita_orientacoes: boolean;
+  areas_interesse: Area[];
+};
+
 /* C3a (7.2): orientacao academica */
 export type Orientador = {
   id: string;
