@@ -35,9 +35,27 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
+      # NGINX_CONF=./nginx/acme-inicial.conf so na primeira emissao do certificado
+      - ${NGINX_CONF:-./nginx/prod.conf}:/etc/nginx/conf.d/default.conf:ro
+      # D7 (11.4): certificados do Let's Encrypt e o desafio HTTP
+      - certbot_certs:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    # recarrega a cada 6 h para pegar o certificado renovado
+    command: /bin/sh -c "while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g 'daemon off;'"
     depends_on:
       - backend
 
+  # D7 (11.4): renova o certificado (o Let's Encrypt emite por 90 dias)
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    profiles: ["prod"]
+    volumes:
+      - certbot_certs:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    entrypoint: /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
+
 volumes:
   arquivos_tcc:
+  certbot_certs:
+  certbot_www:

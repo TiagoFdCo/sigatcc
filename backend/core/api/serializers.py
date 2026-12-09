@@ -61,6 +61,7 @@ class TCCSerializer(serializers.ModelSerializer):
             "area_nome",
             "modalidade",
             "visibilidade",
+            "link_externo",
             "status",
             "motivo_nao_apresentacao",
             "motivo_outro",

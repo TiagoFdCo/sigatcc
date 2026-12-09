@@ -18,6 +18,7 @@ type Formulario = {
   coorientador: string;
   modalidade: Modalidade;
   visibilidade: Visibilidade;
+  link_externo: string;
 };
 
 const VAZIO: Formulario = {
@@ -29,6 +30,7 @@ const VAZIO: Formulario = {
   coorientador: "",
   modalidade: "DEFESA_EM_BANCA",
   visibilidade: "RESTRITO",
+  link_externo: "",
 };
 
 const ROTULOS: Record<string, string> = {
@@ -40,6 +42,14 @@ const ROTULOS: Record<string, string> = {
   coorientador: "Coorientador",
   modalidade: "Modalidade",
   visibilidade: "Visibilidade",
+  link_externo: "Link do trabalho ou DOI",
+};
+
+/** D3a (9.1): o que cada nivel exige (o back-end confere de novo). */
+const AJUDA_VISIBILIDADE: Record<Visibilidade, string> = {
+  PUBLICO_TEXTO_COMPLETO: "Qualquer pessoa baixa o PDF. Exige o PDF já enviado na tela do TCC.",
+  PUBLICO_METADADOS: "Aparece na consulta pública com o link do trabalho. Exige link ou DOI.",
+  RESTRITO: "Só quem acompanha o TCC vê. Fica fora da consulta pública.",
 };
 
 type Opcoes = { alunos: Aluno[]; docentes: Docente[]; areas: Area[] };
@@ -92,6 +102,7 @@ export function TccFormulario() {
       coorientador: existente.coorientador ?? "",
       modalidade: existente.modalidade,
       visibilidade: existente.visibilidade,
+      link_externo: existente.link_externo ?? "",
     });
   }, [existente]);
 
@@ -115,6 +126,7 @@ export function TccFormulario() {
       ...form,
       subtitulo: form.subtitulo.trim() || null,
       coorientador: form.coorientador || null,
+      link_externo: form.link_externo.trim() || null,
     };
     try {
       const salvo = edicao
@@ -339,11 +351,35 @@ export function TccFormulario() {
                     checked={form.visibilidade === v}
                     onChange={() => mudar("visibilidade", v)}
                   />
-                  <span>{VISIBILIDADES[v]}</span>
+                  <span className="opcao-texto">
+                    <span>{VISIBILIDADES[v]}</span>
+                    <span className="campo-ajuda">{AJUDA_VISIBILIDADE[v]}</span>
+                  </span>
                 </label>
               ))}
             </div>
+            {erroCampo("visibilidade") && <span className="campo-erro">{erroCampo("visibilidade")}</span>}
           </fieldset>
+          <div className="campo">
+            <label htmlFor="link_externo">
+              Link do trabalho ou DOI
+              {form.visibilidade === "PUBLICO_METADADOS" && <span className="obrigatorio"> *</span>}
+            </label>
+            <input
+              id="link_externo"
+              type="url"
+              inputMode="url"
+              placeholder="https://doi.org/10.xxxx/... ou link do repositório"
+              value={form.link_externo}
+              aria-invalid={Boolean(erroCampo("link_externo"))}
+              aria-describedby="ajuda-link-externo"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => mudar("link_externo", e.target.value)}
+            />
+            <span id="ajuda-link-externo" className="campo-ajuda">
+              Na consulta pública, o título leva a este endereço. Se houver publicação com DOI, ele é usado.
+            </span>
+            {erroCampo("link_externo") && <span className="campo-erro">{erroCampo("link_externo")}</span>}
+          </div>
         </section>
 
         <div className="acoes">

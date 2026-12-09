@@ -8,11 +8,14 @@ import { Auditoria } from "./paginas/Auditoria";
 import { AvaliacaoBanca } from "./paginas/AvaliacaoBanca";
 import { BancaFormulario } from "./paginas/BancaFormulario";
 import { BuscarOrientador } from "./paginas/BuscarOrientador";
+import { ConsultaPublica } from "./paginas/ConsultaPublica";
 import { Convites } from "./paginas/Convites";
 import { DashboardIndicadoresView } from "./paginas/DashboardIndicadoresView";
 import { Login } from "./paginas/Login";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
 import { PerfilAluno } from "./paginas/PerfilAluno";
+import { PerfilDocente } from "./paginas/PerfilDocente";
+import { RelatorioDefesas } from "./paginas/RelatorioDefesas";
 import { ResponderConvite } from "./paginas/ResponderConvite";
 import { Solicitacoes } from "./paginas/Solicitacoes";
 import { TccDetalhe } from "./paginas/TccDetalhe";
@@ -35,12 +38,19 @@ export function Rotas() {
       <Route path="/convites/responder" element={<ResponderConvite />} />
       {/* C16: leitura do TCC pelo membro externo, pelo token do e-mail */}
       <Route path="/acesso-externo/:token" element={<AcessoExterno />} />
+      {/* D3b (9.2): consulta publica dos TCCs, sem login */}
+      <Route path="/consulta" element={<ConsultaPublica />} />
       <Route element={<RotaProtegida />}>
         <Route element={<Layout />}>
           <Route index element={<Inicio />} />
           <Route path="/meu-perfil" element={<PerfilAluno />} />
+          {/* C2b (4.3): perfil de interesse do docente */}
+          <Route path="/perfil-docente" element={<PerfilDocente />} />
           <Route path="/tccs" element={<TccLista />} />
           <Route path="/indicadores" element={<DashboardIndicadoresView />} />
+          {/* D1 (8.5): relatório de defesas por dia (RBN52) */}
+          <Route path="/relatorios/defesas" element={<RelatorioDefesas />} />
+          <Route path="/relatorios" element={<Navigate to="/relatorios/defesas" replace />} />
           <Route path="/tccs/novo" element={<TccFormulario />} />
           <Route path="/tccs/:id" element={<TccDetalhe />} />
           <Route path="/tccs/:id/editar" element={<TccFormulario />} />

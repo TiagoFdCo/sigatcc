@@ -5,6 +5,7 @@ import { api } from "../api/cliente";
 import type { TccDetalhe as Detalhe } from "../api/tipos";
 import { useAuth } from "../auth/AuthContext";
 import { Alerta } from "../componentes/Alerta";
+import { ArquivoTcc } from "../componentes/ArquivoTcc";
 import { CartaoBanca } from "../componentes/CartaoBanca";
 import { FormularioPublicacao } from "../componentes/FormularioPublicacao";
 import { PainelSituacao } from "../componentes/PainelSituacao";
@@ -21,10 +22,10 @@ import {
   nomeDoCurso,
 } from "../util/rotulos";
 
-/** B9b: detalhe do TCC, historico e mudanca de situacao (B7b); B9c: banca; C1: publicacao. */
+/** B9b: detalhe do TCC, historico e mudanca de situacao (B7b); B9c: banca; C1: publicacao; D11: arquivo. */
 export function TccDetalhe() {
   const { id = "" } = useParams<{ id: string }>();
-  const { podeEditar } = useAuth();
+  const { podeEditar, usuario } = useAuth();
   const { dados: tcc, setDados, erro, carregando } = useCarregar(() => api<Detalhe>(`/tccs/${id}/`), [id]);
   const [mudando, setMudando] = useState(false);
   const [registrando, setRegistrando] = useState(false);
@@ -186,6 +187,7 @@ export function TccDetalhe() {
               </dl>
             </section>
           )}
+          <ArquivoTcc tcc={tcc} usuario={usuario} aoEnviar={setDados} />
           <CartaoBanca tcc={tcc} podeEditar={podeEditarEste} />
         </div>
 

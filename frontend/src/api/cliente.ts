@@ -99,18 +99,31 @@ function montarUrl(caminho: string, params?: Parametros) {
   return `${BASE}${caminho}${consulta ? `?${consulta}` : ""}`;
 }
 
-export async function api<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Promise<T> {
+/** Corpo da requisicao: JSON (padrao) ou FormData (envio de arquivo). */
+function montarCorpo(corpo: unknown): { corpo?: BodyInit; tipo?: string } {
+  if (corpo === undefined) return {};
+  if (typeof FormData !== "undefined" && corpo instanceof FormData) return { corpo };
+  return { corpo: JSON.stringify(corpo), tipo: "application/json" };
+}
+
+/** Envia com o JWT e tenta de novo uma vez se o access venceu (401 + refresh ok). */
+async function requisitar(
+  caminho: string,
+  opcoes: OpcoesRequisicao,
+  aceita: string,
+): Promise<Response> {
   const { metodo = "GET", corpo, params } = opcoes;
   const rotaDeAutenticacao = caminho.startsWith("/auth/login") || caminho.startsWith("/auth/refresh");
+  const corpoMontado = montarCorpo(corpo);
 
   const enviar = () => {
-    const cabecalhos: Record<string, string> = { Accept: "application/json" };
-    if (corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
+    const cabecalhos: Record<string, string> = { Accept: aceita };
+    if (corpoMontado.tipo) cabecalhos["Content-Type"] = corpoMontado.tipo;
     if (tokens && !rotaDeAutenticacao) cabecalhos.Authorization = `Bearer ${tokens.access}`;
     return fetch(montarUrl(caminho, params), {
       method: metodo,
       headers: cabecalhos,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      body: corpoMontado.corpo,
     });
   };
 
@@ -128,8 +141,56 @@ export async function api<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Pr
     guardarTokens(null);
     aoExpirar?.();
   }
+  return resposta;
+}
 
+export async function api<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Promise<T> {
+  const resposta = await requisitar(caminho, opcoes, "application/json");
   const dados: unknown = resposta.status === 204 ? null : await resposta.json().catch(() => null);
   if (!resposta.ok) throw new ErroApi(resposta.status, dados);
   return dados as T;
+}
+
+export type ArquivoBaixado = { blob: Blob; nome: string };
+
+/** Le o nome do arquivo do cabecalho Content-Disposition (aceita filename e filename*). */
+export function nomeDoArquivo(disposicao: string | null, padrao: string): string {
+  if (!disposicao) return padrao;
+  const codificado = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposicao);
+  if (codificado) {
+    try {
+      return decodeURIComponent(codificado[1].trim());
+    } catch {
+      // cai para o filename simples
+    }
+  }
+  const simples = /filename\s*=\s*"?([^";]+)"?/i.exec(disposicao);
+  return simples ? simples[1].trim() : padrao;
+}
+
+/** GET que devolve um arquivo (PDF, planilha) em vez de JSON. */
+export async function baixar(
+  caminho: string,
+  params?: Parametros,
+  nomePadrao = "arquivo",
+): Promise<ArquivoBaixado> {
+  const resposta = await requisitar(caminho, { params }, "*/*");
+  if (!resposta.ok) {
+    const dados: unknown = await resposta.json().catch(() => null);
+    throw new ErroApi(resposta.status, dados);
+  }
+  const blob = await resposta.blob();
+  return { blob, nome: nomeDoArquivo(resposta.headers.get("Content-Disposition"), nomePadrao) };
+}
+
+/** Faz o navegador salvar o arquivo baixado. */
+export function salvarArquivo({ blob, nome }: ArquivoBaixado) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -4,8 +4,23 @@
 	email {$ACME_EMAIL}
 }
 
+(seguranca) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
 {$API_HOST} {
+	import seguranca
 	encode gzip
+	# D11 (5.4): PDF do TCC ate 20 MB
+	request_body {
+		max_size 25MB
+	}
 	reverse_proxy backend:8000 {
 		# o Django grava este IP no LOG_ACESSO (core/api/auth.py)
 		header_up X-Real-IP {remote_host}
@@ -13,6 +28,7 @@
 }
 
 {$APP_HOST} {
+	import seguranca
 	encode gzip
 	reverse_proxy frontend:80
 }

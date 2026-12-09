@@ -58,12 +58,19 @@ describe("rotas do App", () => {
     expect(html).toContain("<form");
   });
 
-  it.each(["/convites/responder?t=abc", "/acesso-externo/token-de-teste"])(
+  it.each(["/convites/responder?t=abc", "/acesso-externo/token-de-teste", "/consulta"])(
     "rota pública %s monta sem login",
     (caminho) => {
       expect(() => renderizar(caminho)).not.toThrow();
     },
   );
+
+  it("consulta pública abre sem login, com a busca e o link para entrar", () => {
+    const html = renderizar("/consulta?busca=ia");
+    expect(html).toContain("Consulta pública de TCCs");
+    expect(html).toContain('role="search"');
+    expect(html).not.toContain(MENU_PRINCIPAL);
+  });
 
   it("rota protegida sem sessão não mostra a página", () => {
     expect(renderizar("/tccs")).not.toContain(MENU_PRINCIPAL);
@@ -82,6 +89,8 @@ describe("rotas do App", () => {
     "/solicitacoes",
     "/convites",
     "/auditoria",
+    "/perfil-docente",
+    "/relatorios/defesas",
   ])("rota %s continua registrada", (caminho) => {
     usuarioAtual = DOCENTE;
     const html = renderizar(caminho);

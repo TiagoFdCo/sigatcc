@@ -98,6 +98,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # SPA em outra origem (decisao do plano): so os dominios listados chamam a API
 CORS_ALLOWED_ORIGINS = _lista("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+# D2 (8.4): o front le o nome do arquivo exportado neste cabecalho
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 
 # --- API e autenticacao (B5) ---
 JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY", SECRET_KEY)
@@ -107,6 +109,10 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # D3b (9.2): a consulta publica nao tem login; limite por IP contra raspagem
+    "DEFAULT_THROTTLE_RATES": {
+        "consulta_publica": os.environ.get("THROTTLE_CONSULTA_PUBLICA", "120/min"),
+    },
 }
 
 # RNF02: sessao de 30 min. O access dura 15 min e o refresh 30 min; como o refresh
