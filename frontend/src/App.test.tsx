@@ -91,6 +91,7 @@ describe("rotas do App", () => {
     "/auditoria",
     "/perfil-docente",
     "/relatorios/defesas",
+    "/pessoas",
   ])("rota %s continua registrada", (caminho) => {
     usuarioAtual = DOCENTE;
     const html = renderizar(caminho);
