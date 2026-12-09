@@ -122,9 +122,14 @@ export function Layout() {
                 </>
               )}
               {usuario?.tipo_usuario === "ADMINISTRADOR" && (
-                <NavLink to="/auditoria" className="menu-item">
-                  Auditoria
-                </NavLink>
+                <>
+                  <NavLink to="/pessoas" className="menu-item">
+                    Pessoas
+                  </NavLink>
+                  <NavLink to="/auditoria" className="menu-item">
+                    Auditoria
+                  </NavLink>
+                </>
               )}
             </nav>
 

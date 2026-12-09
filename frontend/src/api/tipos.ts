@@ -120,6 +120,10 @@ export type Docente = {
   professor_tcc: boolean;
   qtd_orientacoes: number;
   qtd_bancas: number;
+  /* Pessoas (B6): o CPF vem sempre mascarado (RNF12) */
+  cpf?: string;
+  aceita_orientacoes?: boolean;
+  areas_interesse?: string[];
 };
 
 export type Aluno = {
@@ -129,6 +133,10 @@ export type Aluno = {
   curso: string;
   curso_nome: string;
   ativo: boolean;
+  /* Pessoas (B14): o CPF vem sempre mascarado (RNF12) */
+  email?: string;
+  cpf?: string;
+  cadastro_confirmado?: boolean;
 };
 
 export type UsuarioGeral = {

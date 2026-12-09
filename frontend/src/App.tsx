@@ -15,6 +15,7 @@ import { Login } from "./paginas/Login";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
 import { PerfilAluno } from "./paginas/PerfilAluno";
 import { PerfilDocente } from "./paginas/PerfilDocente";
+import { Pessoas } from "./paginas/Pessoas";
 import { RelatorioDefesas } from "./paginas/RelatorioDefesas";
 import { ResponderConvite } from "./paginas/ResponderConvite";
 import { Solicitacoes } from "./paginas/Solicitacoes";
@@ -61,6 +62,8 @@ export function Rotas() {
           <Route path="/solicitacoes" element={<Solicitacoes />} />
           <Route path="/convites" element={<Convites />} />
           <Route path="/auditoria" element={<Auditoria />} />
+          {/* 4.4 e 4.5: cadastro de pessoas pelo administrador */}
+          <Route path="/pessoas" element={<Pessoas />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Route>
       </Route>
