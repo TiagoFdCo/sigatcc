@@ -164,6 +164,12 @@ def mudar_situacao(
             {"status": f"{status} só vale para TCC na modalidade {exigida}."}
         )
     if (
+        status == StatusTCC.APRESENTADO and not Banca.objects.filter(tcc=tcc).exists()
+    ):  # D-04: a data da defesa vem da banca (dashboard e relatorio de defesas)
+        raise ValidationError(
+            {"status": "Cadastre a banca do TCC antes de marcá-lo como apresentado."}
+        )
+    if (
         status == StatusTCC.APROVADO_POR_PUBLICACAO
         and not Publicacao.objects.filter(tcc=tcc).exists()
     ):  # C1: a aprovacao exige a publicacao registrada

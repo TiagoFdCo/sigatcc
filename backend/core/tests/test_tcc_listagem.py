@@ -77,7 +77,8 @@ def test_filtro_ativo(api_como, professor_tcc, dois_tccs):
     assert [t["id"] for t in resp.data] == [str(dois_tccs[0].pk)]
 
 
-def test_detalhe_traz_historico(api_como, orientador, tcc):
+def test_detalhe_traz_historico(api_como, orientador, tcc, registrar_banca):
+    registrar_banca(tcc)
     servico_tcc.mudar_situacao(
         tcc_id=tcc.pk, status="APRESENTADO", usuario=orientador.usuario
     )
@@ -89,7 +90,10 @@ def test_detalhe_traz_historico(api_como, orientador, tcc):
     ]
 
 
-def test_mudar_situacao_responde_com_historico(api_como, orientador, tcc):
+def test_mudar_situacao_responde_com_historico(
+    api_como, orientador, tcc, registrar_banca
+):
+    registrar_banca(tcc)
     resp = api_como(orientador.usuario).post(
         f"{URL}{tcc.pk}/situacao/", {"status": "APRESENTADO"}, format="json"
     )

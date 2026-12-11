@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 from core.models import (
     Aluno,
     AreaConhecimento,
+    Banca,
     Curso,
     Docente,
     MembroExterno,
@@ -134,6 +135,23 @@ def dados_banca(tcc, orientador, outros_docentes):
         "bloco": "NUCOMP",
         "sala": "10",
     }
+
+
+@pytest.fixture
+def registrar_banca():
+    """Cria a banca direto no banco, sem as regras do cadastro (B8). Serve para
+    os testes que precisam de um TCC com banca para marcá-lo como apresentado
+    (D-04)."""
+
+    def _registrar(tcc):
+        return Banca.objects.create(
+            tcc=tcc,
+            data_hora_inicio=timezone.now() + timedelta(days=7),
+            tipo_local="REMOTO",
+            link_remoto="https://meet.exemplo.com/defesa",
+        )
+
+    return _registrar
 
 
 @pytest.fixture
