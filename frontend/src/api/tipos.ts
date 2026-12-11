@@ -137,6 +137,8 @@ export type Aluno = {
   email?: string;
   cpf?: string;
   cadastro_confirmado?: boolean;
+  /* C2a: so diz se a conta ja tem senha (o administrador define); o hash nunca vem */
+  tem_senha?: boolean;
 };
 
 export type UsuarioGeral = {

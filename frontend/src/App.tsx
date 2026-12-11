@@ -4,9 +4,11 @@ import { ProvedorAuth, useAuth } from "./auth/AuthContext";
 import { RotaProtegida } from "./auth/RotaProtegida";
 import { Layout } from "./componentes/Layout";
 import { AcessoExterno } from "./paginas/AcessoExterno";
+import { Areas } from "./paginas/Areas";
 import { Auditoria } from "./paginas/Auditoria";
 import { AvaliacaoBanca } from "./paginas/AvaliacaoBanca";
 import { BancaFormulario } from "./paginas/BancaFormulario";
+import { CadastrosPendentes } from "./paginas/CadastrosPendentes";
 import { BuscarOrientador } from "./paginas/BuscarOrientador";
 import { ConsultaPublica } from "./paginas/ConsultaPublica";
 import { Convites } from "./paginas/Convites";
@@ -64,6 +66,9 @@ export function Rotas() {
           <Route path="/auditoria" element={<Auditoria />} />
           {/* 4.4 e 4.5: cadastro de pessoas pelo administrador */}
           <Route path="/pessoas" element={<Pessoas />} />
+          <Route path="/areas" element={<Areas />} />
+          {/* C2a (RBN61): fila de cadastros de aluno do Professor de TCC */}
+          <Route path="/cadastros-pendentes" element={<CadastrosPendentes />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Route>
       </Route>

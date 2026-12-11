@@ -144,9 +144,11 @@ def confirmar_cadastro_aluno(*, aluno_id, usuario):
 
 @transaction.atomic
 def recusar_cadastro_aluno(*, aluno_id, motivo, usuario):
-    """C2a: o Professor de TCC recusa o cadastro, com motivo; o aluno segue sem entrar.
+    """C2a: o Professor de TCC recusa o cadastro, com motivo; o aluno nao entra.
 
-    O banco nao tem campo para o motivo, entao ele fica so na auditoria.
+    O banco nao tem campo para o motivo, entao ele fica so na auditoria. A conta
+    tambem e desativada (RBN57: nunca se apaga), para o aluno sair da fila de
+    pendentes; o administrador pode reativa-la se a recusa foi engano.
     """
     _exigir_professor_tcc(usuario)
     motivo = (motivo or "").strip()
@@ -154,6 +156,9 @@ def recusar_cadastro_aluno(*, aluno_id, motivo, usuario):
         raise ValidationError({"motivo": "Informe o motivo da recusa."})
     aluno = _aluno_para_decidir(aluno_id)
     registrar(usuario, "ALUNO", aluno.pk, "cadastro_recusado", None, motivo)
+    contas.alterar_ativo(
+        usuario_id=aluno.usuario_id, ativo=False, usuario=usuario, entidade="ALUNO"
+    )
     return aluno
 
 

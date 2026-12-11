@@ -338,6 +338,7 @@ class AlunoSerializer(serializers.ModelSerializer):
     ativo = serializers.BooleanField(source="usuario.ativo")
     curso_nome = serializers.CharField(source="curso.nome", read_only=True)
     cpf = serializers.SerializerMethodField()
+    tem_senha = serializers.SerializerMethodField()
 
     class Meta:
         model = Aluno
@@ -350,11 +351,16 @@ class AlunoSerializer(serializers.ModelSerializer):
             "curso",
             "curso_nome",
             "cadastro_confirmado",
+            "tem_senha",
             "ativo",
         ]
 
     def get_cpf(self, obj):
         return mascarar_cpf(obj.cpf)
+
+    def get_tem_senha(self, obj):
+        """So diz se ha senha; o hash nunca sai da API."""
+        return obj.usuario.has_usable_password()
 
 
 class AlunoEntradaSerializer(serializers.Serializer):
