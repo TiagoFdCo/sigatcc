@@ -15,9 +15,11 @@ import {
   type Grupo,
   type Pessoa,
 } from "../api/pessoasService";
-import type { Curso } from "../api/tipos";
+import { avisosDoAluno } from "../api/cadastrosService";
+import type { Aluno, Curso } from "../api/tipos";
 import { useAuth } from "../auth/AuthContext";
 import { Alerta } from "../componentes/Alerta";
+import { FormularioSenhaAluno } from "../componentes/FormularioSenhaAluno";
 import { useCarregar } from "../hooks/useCarregar";
 import { DEPARTAMENTOS } from "../util/rotulos";
 
@@ -255,6 +257,7 @@ export function Pessoas() {
   const [mensagem, setMensagem] = useState("");
   const [erroAcao, setErroAcao] = useState("");
   const [confirmando, setConfirmando] = useState<string | null>(null);
+  const [definindoSenha, setDefinindoSenha] = useState<Aluno | null>(null);
   const [versao, setVersao] = useState(0);
 
   const { dados: cursos } = useCarregar(() => api<Curso[]>("/cursos/"), []);
@@ -280,6 +283,7 @@ export function Pessoas() {
   function trocarGrupo(novo: Grupo) {
     setGrupo(novo);
     setEditando(null);
+    setDefinindoSenha(null);
     setConfirmando(null);
     setMensagem("");
     setErroAcao("");
@@ -310,7 +314,10 @@ export function Pessoas() {
           </p>
         </div>
         {editando === null && (
-          <button type="button" className="botao" onClick={() => setEditando("nova")}>
+          <button type="button" className="botao" onClick={() => {
+              setDefinindoSenha(null);
+              setEditando("nova");
+            }}>
             Cadastrar {GRUPOS[grupo].singular}
           </button>
         )}
@@ -350,6 +357,19 @@ export function Pessoas() {
             setVersao((v) => v + 1);
           }}
           aoCancelar={() => setEditando(null)}
+        />
+      )}
+
+      {definindoSenha && (
+        <FormularioSenhaAluno
+          key={definindoSenha.id}
+          aluno={definindoSenha}
+          aoSalvar={(m) => {
+            setMensagem(m);
+            setDefinindoSenha(null);
+            setVersao((v) => v + 1);
+          }}
+          aoCancelar={() => setDefinindoSenha(null)}
         />
       )}
 
@@ -405,12 +425,36 @@ export function Pessoas() {
                     <td>{vinculo}</td>
                     <td>
                       <span className={p.ativo ? "selo ok" : "selo neu"}>{p.ativo ? "Ativo" : "Desativado"}</span>
+                      {grupo === "alunos" &&
+                        p.ativo &&
+                        avisosDoAluno(p as Aluno).map((aviso) => (
+                          <span key={aviso} className="selo pend">
+                            {aviso}
+                          </span>
+                        ))}
                     </td>
                     <td>
                       <div className="acoes">
-                        <button type="button" className="link-botao" onClick={() => setEditando(p)}>
+                        <button type="button" className="link-botao" onClick={() => {
+                            setDefinindoSenha(null);
+                            setEditando(p);
+                          }}>
                           Editar<span className="visualmente-oculto"> {p.nome_completo}</span>
                         </button>
+                        {grupo === "alunos" && p.ativo && (
+                          <button
+                            type="button"
+                            className="link-botao"
+                            onClick={() => {
+                              setEditando(null);
+                              setMensagem("");
+                              setDefinindoSenha(p as Aluno);
+                            }}
+                          >
+                            {(p as Aluno).tem_senha ? "Redefinir senha" : "Definir senha"}
+                            <span className="visualmente-oculto"> {p.nome_completo}</span>
+                          </button>
+                        )}
                         {confirmando === p.id ? (
                           <>
                             <button type="button" className="link-botao" onClick={() => alternarAtivo(p)}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
+import { ehProfessorTcc } from "../api/cadastrosService";
 import { useAuth } from "../auth/AuthContext";
 import { Logo } from "./Logo";
 
@@ -121,10 +122,18 @@ export function Layout() {
                   </NavLink>
                 </>
               )}
+              {ehProfessorTcc(usuario) && (
+                <NavLink to="/cadastros-pendentes" className="menu-item">
+                  Cadastros pendentes
+                </NavLink>
+              )}
               {usuario?.tipo_usuario === "ADMINISTRADOR" && (
                 <>
                   <NavLink to="/pessoas" className="menu-item">
                     Pessoas
+                  </NavLink>
+                  <NavLink to="/areas" className="menu-item">
+                    Áreas
                   </NavLink>
                   <NavLink to="/auditoria" className="menu-item">
                     Auditoria
