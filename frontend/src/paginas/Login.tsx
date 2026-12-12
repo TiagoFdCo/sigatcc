@@ -66,7 +66,16 @@ export function Login() {
             Informação e Licenciatura em Computação.
           </p>
         </div>
-        <p className="login-rodape">NUCOMP · Universidade do Estado do Amazonas</p>
+        <p className="login-rodape">
+          NUCOMP · Universidade do Estado do Amazonas ·{" "}
+          <Link to="/ajuda" className="link-botao">
+            Ajuda
+          </Link>{" "}
+          ·{" "}
+          <Link to="/privacidade" className="link-botao">
+            Privacidade
+          </Link>
+        </p>
       </section>
 
       <main className="login-area">

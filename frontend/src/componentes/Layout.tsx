@@ -140,6 +140,9 @@ export function Layout() {
                   </NavLink>
                 </>
               )}
+              <NavLink to="/ajuda" className="menu-item">
+                Ajuda
+              </NavLink>
             </nav>
 
             <div className="usuario">
@@ -157,6 +160,9 @@ export function Layout() {
       <main id="conteudo-principal" tabIndex={-1} className="conteudo">
         <Outlet />
       </main>
+      <footer className="conteudo campo-ajuda">
+        <NavLink to="/ajuda">Ajuda</NavLink> · <NavLink to="/privacidade">Aviso de privacidade</NavLink>
+      </footer>
     </div>
   );
 }
