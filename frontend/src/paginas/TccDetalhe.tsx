@@ -6,6 +6,7 @@ import type { TccDetalhe as Detalhe } from "../api/tipos";
 import { useAuth } from "../auth/AuthContext";
 import { Alerta } from "../componentes/Alerta";
 import { ArquivoTcc } from "../componentes/ArquivoTcc";
+import { BaixarComprovante } from "../componentes/BaixarComprovante";
 import { CartaoBanca } from "../componentes/CartaoBanca";
 import { FormularioPublicacao } from "../componentes/FormularioPublicacao";
 import { PainelSituacao } from "../componentes/PainelSituacao";
@@ -168,10 +169,12 @@ export function TccDetalhe() {
                   <dt>Data de publicação</dt>
                   <dd>{formatarDataPura(publicacao.data_publicacao)}</dd>
                 </div>
-                {publicacao.comprovante_arquivo_path && (
+                {publicacao.tem_comprovante && (
                   <div>
                     <dt>Comprovante</dt>
-                    <dd>{publicacao.comprovante_arquivo_path}</dd>
+                    <dd>
+                      <BaixarComprovante tccId={tcc.id} />
+                    </dd>
                   </div>
                 )}
                 {publicacao.link_artigo && (

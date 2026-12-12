@@ -2,7 +2,11 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from core.api.arquivo import ArquivoExternoView, ArquivoTccView
+from core.api.arquivo import (
+    ArquivoExternoView,
+    ArquivoTccView,
+    ComprovantePublicacaoView,
+)
 from core.api.auth import LoginView, LogoutView, MeView
 from core.api.avaliacao import (
     AvaliacaoBancaView,
@@ -65,7 +69,11 @@ urlpatterns = [
     path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
     path("auth/me/", MeView.as_view(), name="auth-me"),
     # C8: metricas e indicadores do dashboard
-    path("dashboard/metricas/", DashboardMetricasView.as_view(), name="dashboard-metricas"),
+    path(
+        "dashboard/metricas/",
+        DashboardMetricasView.as_view(),
+        name="dashboard-metricas",
+    ),
     # D1 (8.5): relatorio de defesas por dia (RBN52)
     path(
         "relatorios/defesas/",
@@ -117,6 +125,11 @@ urlpatterns = [
     ),
     # D11 (5.4): arquivo do TCC em PDF (RBN59)
     path("tccs/<uuid:tcc_id>/arquivo/", ArquivoTccView.as_view(), name="tcc-arquivo"),
+    path(
+        "tccs/<uuid:tcc_id>/comprovante/",
+        ComprovantePublicacaoView.as_view(),
+        name="tcc-comprovante",
+    ),
     path(
         "acesso-externo/<str:token>/arquivo/",
         ArquivoExternoView.as_view(),

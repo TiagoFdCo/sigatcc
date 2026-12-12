@@ -42,6 +42,11 @@ def criar_conta(*, email, nome_completo, tipo_usuario, senha=None):
     )
 
 
+# RNF12: dado pessoal nao vai para o log; ele registra que o campo mudou, nao o valor.
+CAMPOS_PESSOAIS = frozenset({"cpf", "email"})
+VALOR_OMITIDO = "(dado pessoal omitido)"
+
+
 def atualizar_campos(objeto, dados, campos, *, usuario, entidade, registro_id):
     """Aplica os campos que mudaram, grava um log por campo e devolve os nomes."""
     alterados = []
@@ -53,7 +58,12 @@ def atualizar_campos(objeto, dados, campos, *, usuario, entidade, registro_id):
             continue
         setattr(objeto, campo, novo)
         alterados.append(campo)
-        registrar(usuario, entidade, registro_id, campo, anterior, novo)
+        if campo in CAMPOS_PESSOAIS:
+            registrar(
+                usuario, entidade, registro_id, campo, VALOR_OMITIDO, VALOR_OMITIDO
+            )
+        else:
+            registrar(usuario, entidade, registro_id, campo, anterior, novo)
     if alterados:
         objeto.save(update_fields=alterados)
     return alterados

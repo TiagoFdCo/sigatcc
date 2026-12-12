@@ -2,6 +2,7 @@
 
 - POST /api/tccs/{id}/arquivo/                multipart, campo "arquivo" (PDF)
 - GET  /api/tccs/{id}/arquivo/                baixa o PDF (quem ve o TCC ou a banca)
+- GET  /api/tccs/{id}/comprovante/           comprovante da publicacao (A8)
 - GET  /api/acesso-externo/{token}/arquivo/   o membro externo, pelo token
 """
 
@@ -19,6 +20,7 @@ from core.models import TCC
 from core.services import acesso_externo as servico_acesso_externo
 from core.services import arquivo_tcc as servico
 from core.services import escopo
+from core.services import publicacao as servico_publicacao
 
 
 def _pdf(tcc):
@@ -47,6 +49,26 @@ class ArquivoTccView(APIView):
         tcc = TCC.objects.get(pk=tcc.pk)
         return Response(
             TCCDetalheSerializer(tcc, context={"request": request}).data, status=201
+        )
+
+
+class ComprovantePublicacaoView(APIView):
+    """A8: GET /api/tccs/{id}/comprovante/ baixa o PDF do comprovante da publicacao.
+
+    Mesmo acesso do arquivo do TCC: quem ve o TCC (C17) ou participa da banca.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, tcc_id):
+        tcc = get_object_or_404(TCC.objects.select_related("autor"), pk=tcc_id)
+        if not servico.pode_baixar(request.user, tcc):
+            escopo.registrar_acesso_negado(request.user, tcc, "GET comprovante")
+            raise PermissionDenied("Você não tem acesso a este TCC.")
+        return FileResponse(
+            servico_publicacao.abrir_comprovante(tcc),
+            content_type="application/pdf",
+            filename=f"comprovante-{tcc.autor.matricula}.pdf",
         )
 
 

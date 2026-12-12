@@ -54,7 +54,7 @@ def cadastrar_docente(*, dados, usuario):
         aceita_orientacoes=dados.get("aceita_orientacoes", True),
     )
     docente.areas_interesse.set(dados.get("areas_interesse", []))
-    registrar(usuario, "DOCENTE", conta.pk, "cadastro", None, conta.email)
+    registrar(usuario, "DOCENTE", conta.pk, "cadastro", None, None)
     return docente
 
 

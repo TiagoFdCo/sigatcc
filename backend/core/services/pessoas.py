@@ -40,7 +40,7 @@ def cadastrar_aluno(*, dados, usuario):
         cpf=dados["cpf"],
         curso=dados["curso"],
     )
-    registrar(usuario, "ALUNO", conta.pk, "cadastro", None, conta.email)
+    registrar(usuario, "ALUNO", conta.pk, "cadastro", None, None)
     return aluno
 
 
@@ -186,7 +186,7 @@ def cadastrar_usuario(*, dados, usuario):
         MembroExterno.objects.create(
             usuario=conta, instituicao_origem=dados["instituicao_origem"]
         )
-    registrar(usuario, tipo, conta.pk, "cadastro", None, conta.email)
+    registrar(usuario, tipo, conta.pk, "cadastro", None, None)
     return conta
 
 

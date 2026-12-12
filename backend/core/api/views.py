@@ -8,6 +8,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import get_object_or_404
 from rest_framework.pagination import LimitOffsetPagination
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -179,14 +180,20 @@ class TCCViewSet(viewsets.ModelViewSet):
             TCCDetalheSerializer(tcc, context=self.get_serializer_context()).data
         )
 
-    @action(detail=True, methods=["post"])
+    @action(
+        detail=True,
+        methods=["post"],
+        parser_classes=[JSONParser, MultiPartParser, FormParser],
+    )
     def publicacao(self, request, pk=None):
         """C1: registra a publicacao e aprova o TCC por publicacao, de uma vez."""
         self.get_object()  # 404 ou 403 (escopo) antes de validar a entrada
         entrada = RegistrarPublicacaoSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
+        dados = dict(entrada.validated_data)
+        comprovante = dados.pop("comprovante", None)
         tcc = servico_publicacao.registrar_publicacao(
-            tcc_id=pk, dados=entrada.validated_data, usuario=request.user
+            tcc_id=pk, dados=dados, usuario=request.user, comprovante=comprovante
         )
         return Response(
             TCCDetalheSerializer(tcc, context=self.get_serializer_context()).data,

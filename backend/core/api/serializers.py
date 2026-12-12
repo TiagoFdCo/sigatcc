@@ -118,7 +118,10 @@ class HistoricoStatusSerializer(serializers.ModelSerializer):
 
 
 class PublicacaoSerializer(serializers.ModelSerializer):
-    """C1: dados da publicacao que aprovou o TCC."""
+    """C1: dados da publicacao que aprovou o TCC. O caminho do arquivo nao sai
+    pela API (A8): quem quer o comprovante usa GET /tccs/{id}/comprovante/."""
+
+    tem_comprovante = serializers.SerializerMethodField()
 
     class Meta:
         model = Publicacao
@@ -126,9 +129,12 @@ class PublicacaoSerializer(serializers.ModelSerializer):
             "periodico",
             "issn_doi",
             "data_publicacao",
-            "comprovante_arquivo_path",
+            "tem_comprovante",
             "link_artigo",
         ]
+
+    def get_tem_comprovante(self, obj) -> bool:
+        return bool(obj.comprovante_arquivo_path)
 
 
 class TCCDetalheSerializer(TCCSerializer):
@@ -180,10 +186,8 @@ class RegistrarPublicacaoSerializer(serializers.Serializer):
     periodico = serializers.CharField(max_length=300)
     issn_doi = serializers.CharField(max_length=100)
     data_publicacao = serializers.DateField()
-    # D15: comprovante OU link; o servico exige pelo menos um dos dois.
-    comprovante_arquivo_path = serializers.CharField(
-        max_length=500, required=False, allow_null=True, allow_blank=True
-    )
+    # D15 + A8: comprovante (PDF enviado) OU link; o servico exige um dos dois.
+    comprovante = serializers.FileField(required=False, allow_null=True)
     link_artigo = serializers.URLField(
         required=False, allow_null=True, allow_blank=True
     )
