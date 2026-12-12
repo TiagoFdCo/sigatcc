@@ -66,7 +66,8 @@ export type Publicacao = {
   periodico: string;
   issn_doi: string;
   data_publicacao: string;
-  comprovante_arquivo_path: string | null;
+  /** A8: o PDF fica no servidor; o caminho nao sai pela API. */
+  tem_comprovante: boolean;
   link_artigo: string | null;
 };
 
