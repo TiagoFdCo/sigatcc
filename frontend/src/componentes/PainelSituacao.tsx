@@ -8,12 +8,14 @@ import { Alerta } from "./Alerta";
 
 type Props = {
   tcc: TccDetalhe;
+  /** RD10: o Professor de TCC pode voltar um TCC apresentado/aprovado. */
+  podeReabrir?: boolean;
   aoConcluir: (atualizado: TccDetalhe) => void;
   aoCancelar: () => void;
 };
 
 /** B7b/B9b: mudanca de situacao com motivo obrigatorio para "Não apresentado". */
-export function PainelSituacao({ tcc, aoConcluir, aoCancelar }: Props) {
+export function PainelSituacao({ tcc, podeReabrir = false, aoConcluir, aoCancelar }: Props) {
   const [status, setStatus] = useState<StatusTcc | "">("");
   const [motivo, setMotivo] = useState<MotivoNaoApresentacao | "">("");
   const [motivoOutro, setMotivoOutro] = useState("");
@@ -21,10 +23,12 @@ export function PainelSituacao({ tcc, aoConcluir, aoCancelar }: Props) {
   const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState<ErrosFormulario | null>(null);
 
-  const opcoes = opcoesDeSituacao(tcc.status, tcc.modalidade);
+  const opcoes = opcoesDeSituacao(tcc.status, tcc.modalidade, podeReabrir);
   const pedeMotivo = status === "NAO_APRESENTADO";
   const pedeOutro = pedeMotivo && motivo === "OUTRO";
-  const incompleto = !status || (pedeMotivo && !motivo) || (pedeOutro && !motivoOutro.trim());
+  const voltando = status === "EM_DESENVOLVIMENTO"; // RD10: justificativa obrigatoria
+  const incompleto =
+    !status || (pedeMotivo && !motivo) || (pedeOutro && !motivoOutro.trim()) || (voltando && !justificativa.trim());
 
   async function confirmar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -125,7 +129,9 @@ export function PainelSituacao({ tcc, aoConcluir, aoCancelar }: Props) {
       )}
 
       <div className="campo">
-        <label htmlFor="justificativa">Justificativa (opcional)</label>
+        <label htmlFor="justificativa">
+          Justificativa {voltando ? <span className="obrigatorio">*</span> : "(opcional)"}
+        </label>
         <textarea
           id="justificativa"
           rows={3}

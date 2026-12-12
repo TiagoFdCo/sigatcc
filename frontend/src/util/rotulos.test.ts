@@ -45,3 +45,17 @@ describe("nomeDoCurso", () => {
     expect(nomeDoCurso(null)).toBe("");
   });
 });
+
+describe("opcoesDeSituacao: voltar (RD10)", () => {
+  it("só o Professor de TCC vê a opção de voltar", () => {
+    expect(opcoesDeSituacao("APRESENTADO", "DEFESA_EM_BANCA", true).map((o) => o.valor)).toEqual(["EM_DESENVOLVIMENTO"]);
+    expect(opcoesDeSituacao("APROVADO_POR_PUBLICACAO", "PUBLICACAO_APROVADA", true).map((o) => o.valor)).toEqual([
+      "EM_DESENVOLVIMENTO",
+    ]);
+    expect(opcoesDeSituacao("APRESENTADO", "DEFESA_EM_BANCA", false)).toEqual([]);
+  });
+
+  it("não apresentado continua final", () => {
+    expect(opcoesDeSituacao("NAO_APRESENTADO", "DEFESA_EM_BANCA", true)).toEqual([]);
+  });
+});

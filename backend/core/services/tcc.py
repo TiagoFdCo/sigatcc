@@ -1,7 +1,9 @@
-"""B7a (cadastro de TCC) e B7b (situacao do TCC)."""
+"""B7a (cadastro de TCC), B7b (situacao do TCC) e o ciclo de vida do TCC:
+voltar a situacao (RD10), trocar o autor (RBN07) e inativar (RBN08, RD13)."""
 
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
+from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import get_object_or_404
 
 from core.models import (
@@ -13,6 +15,7 @@ from core.models import (
     Publicacao,
     StatusTCC,
 )
+from core.services import escopo
 from core.services import visibilidade as regras_visibilidade
 from core.services.auditoria import registrar
 
@@ -23,6 +26,10 @@ TRANSICOES = {
         StatusTCC.NAO_APRESENTADO,
         StatusTCC.APROVADO_POR_PUBLICACAO,
     },
+    # RD10: engano de marcacao se corrige voltando; so o Professor de TCC, com
+    # justificativa (conferido em mudar_situacao). NAO_APRESENTADO segue final.
+    StatusTCC.APRESENTADO: {StatusTCC.EM_DESENVOLVIMENTO},
+    StatusTCC.APROVADO_POR_PUBLICACAO: {StatusTCC.EM_DESENVOLVIMENTO},
 }
 
 # Status que so fazem sentido para uma modalidade de conclusao.
@@ -179,6 +186,17 @@ def mudar_situacao(
                 "comprovante) para aprovar o TCC por publicação."
             }
         )
+    if (
+        status == StatusTCC.EM_DESENVOLVIMENTO
+    ):  # RD10: voltar exige perfil e justificativa
+        if not escopo.pode_gerir_ciclo_de_vida(usuario):
+            # a API ja barra e registra antes (fora da transacao); aqui e so a rede
+            raise PermissionDenied("Só o Professor de TCC volta a situação do TCC.")
+        if not (justificativa or "").strip():
+            raise ValidationError(
+                {"justificativa": "Informe a justificativa para voltar a situação."}
+            )
+        justificativa = justificativa.strip()
     if status == StatusTCC.NAO_APRESENTADO:  # RD11
         if not motivo_nao_apresentacao:
             raise ValidationError(
@@ -200,4 +218,70 @@ def mudar_situacao(
         justificativa=justificativa or motivo_outro or motivo_nao_apresentacao,
     )
     registrar(usuario, "TCC", tcc.id, "status", anterior, status)
+    return tcc
+
+
+def _exigir_gestor(usuario, mensagem):
+    # a API ja barra e registra o acesso negado antes (fora da transacao, senao o
+    # log seria desfeito junto); aqui e a rede de seguranca do servico
+    if not escopo.pode_gerir_ciclo_de_vida(usuario):
+        raise PermissionDenied(mensagem)
+
+
+@transaction.atomic
+def trocar_autor(*, tcc_id, autor, justificativa, usuario):
+    """RBN07: o Professor de TCC troca o autor, com justificativa no log.
+
+    O curso do TCC nao muda: o novo autor tem de ser do mesmo curso e nao pode ter
+    outro TCC ativo nele (RD05). Orientador, banca e arquivo seguem como estavam.
+    """
+    tcc = get_object_or_404(TCC.objects.select_for_update(), pk=tcc_id)
+    _exigir_gestor(usuario, "Só o Professor de TCC troca o autor.")
+    justificativa = (justificativa or "").strip()
+    if not justificativa:
+        raise ValidationError(
+            {"justificativa": "Informe a justificativa da troca de autor."}
+        )
+    if not tcc.ativo:
+        raise ValidationError("TCC inativo não troca de autor.")
+    if autor == tcc.autor:
+        raise ValidationError({"autor": "Este já é o autor do TCC."})
+    if not autor.usuario.ativo:
+        raise ValidationError({"autor": "O aluno está inativo."})
+    if autor.curso_id != tcc.curso_id:
+        raise ValidationError({"autor": "O novo autor deve ser do mesmo curso do TCC."})
+    if TCC.objects.filter(autor=autor, curso=tcc.curso, ativo=True).exists():
+        raise ValidationError({"autor": "O aluno já tem um TCC ativo neste curso."})
+
+    anterior = tcc.autor
+    tcc.autor = autor
+    tcc.save(update_fields=["autor"])
+    registrar(usuario, "TCC", tcc.id, "autor", anterior.pk, autor.pk)
+    registrar(usuario, "TCC", tcc.id, "autor_justificativa", None, justificativa)
+    return tcc
+
+
+@transaction.atomic
+def inativar_tcc(*, tcc_id, motivo, usuario):
+    """RBN08 e RD13: o Professor de TCC inativa o TCC com motivo; nada se apaga.
+
+    TCC com defesa ja realizada (fim da banca no passado) nao se inativa: o
+    resultado fica no historico. Inativar libera o aluno para um novo TCC (RD05).
+    """
+    tcc = get_object_or_404(TCC.objects.select_for_update(), pk=tcc_id)
+    _exigir_gestor(usuario, "Só o Professor de TCC inativa o TCC.")
+    motivo = (motivo or "").strip()
+    if not motivo:
+        raise ValidationError({"motivo": "Informe o motivo da inativação."})
+    if not tcc.ativo:
+        raise ValidationError("O TCC já está inativo.")
+    banca = Banca.objects.filter(tcc=tcc).first()
+    if banca and banca.data_hora_fim <= timezone.now():
+        raise ValidationError("TCC com defesa realizada não pode ser inativado.")
+
+    tcc.ativo = False
+    tcc.motivo_inativacao = motivo
+    tcc.save(update_fields=["ativo", "motivo_inativacao"])
+    registrar(usuario, "TCC", tcc.id, "ativo", True, False)
+    registrar(usuario, "TCC", tcc.id, "motivo_inativacao", None, motivo)
     return tcc

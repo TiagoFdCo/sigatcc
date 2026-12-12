@@ -60,7 +60,17 @@ export function formatarDataHora(iso: string | null | undefined): string {
  * Espelho das regras de mudanca de situacao do backend (core/services/tcc.py),
  * usado so para mostrar as opcoes; quem decide e a API.
  */
-export function opcoesDeSituacao(status: StatusTcc, modalidade: Modalidade) {
+export function opcoesDeSituacao(status: StatusTcc, modalidade: Modalidade, podeReabrir = false) {
+  if (podeReabrir && (status === "APRESENTADO" || status === "APROVADO_POR_PUBLICACAO")) {
+    // RD10: so o Professor de TCC, e a justificativa e obrigatoria
+    return [
+      {
+        valor: "EM_DESENVOLVIMENTO" as const,
+        permitido: true,
+        dica: "Corrige uma marcação por engano. Exige justificativa.",
+      },
+    ];
+  }
   if (status !== "EM_DESENVOLVIMENTO") return [];
   const defesa = modalidade === "DEFESA_EM_BANCA";
   return [
