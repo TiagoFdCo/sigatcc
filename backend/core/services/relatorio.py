@@ -2,12 +2,18 @@
 
 Filtros: periodo (mes, semestre, ano ou intervalo), curso e situacao
 (REALIZADA ou AGENDADA). O mesmo recorte alimenta a exportacao (8.4, D2).
+
+Escopo (RD29, RBN56, STK03): o relatorio traz so as defesas dos TCCs que o
+usuario pode ver. Orientador ve as dos proprios orientandos; Professor de TCC,
+Secretaria e Administrador veem todas. A visao geral das defesas continua no
+dashboard, que e publico para a gestao.
 """
 
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from core.models import DURACAO_DEFESA, Banca, TipoLocal
+from core.models import DURACAO_DEFESA, TCC, Banca, TipoLocal
+from core.services import escopo
 from core.services import periodo as p
 from core.services.dashboard import _momento
 
@@ -32,14 +38,17 @@ def _local(banca):
     return f"Bloco {banca.bloco} · Sala {banca.sala}"
 
 
-def relatorio_defesas(filtros, agora=None):
+def relatorio_defesas(filtros, usuario, agora=None):
+    """Defesas do periodo, so dos TCCs que `usuario` pode ver (RD29, RBN56)."""
     agora = agora or timezone.now()
+    visiveis = escopo.filtrar_tccs_visiveis(usuario, TCC.objects.all())
     intervalo = filtros["intervalo"]
     bancas = (
         Banca.objects.filter(
             data_hora_inicio__gte=_momento(intervalo.inicio),
             data_hora_inicio__lte=_momento(intervalo.fim, fim_do_dia=True),
             tcc__ativo=True,
+            tcc_id__in=visiveis.values("pk"),
         )
         .select_related("tcc__autor__usuario", "tcc__orientador__usuario", "tcc__curso")
         .order_by("data_hora_inicio")
