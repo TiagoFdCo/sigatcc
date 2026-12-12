@@ -70,11 +70,11 @@ def nome_do_arquivo(filtros, formato):
 
 
 def exportar(params, usuario, agora=None):
-    """Valida os filtros, consulta como o relatorio e gera o arquivo pedido."""
+    """Valida os filtros, consulta como o relatorio (mesmo escopo) e gera o arquivo."""
     formato = ler_formato(params)
     filtros = relatorio.ler_filtros(params)
     agora = agora or timezone.now()
-    dados = relatorio.relatorio_defesas(filtros, agora)
+    dados = relatorio.relatorio_defesas(filtros, usuario, agora)
     gerar = arquivos.gerar_xlsx if formato == "xlsx" else arquivos.gerar_pdf
     conteudo = gerar(
         dados,

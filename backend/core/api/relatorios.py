@@ -1,6 +1,8 @@
 """D1 (8.5): GET /api/relatorios/defesas/ (RBN52).
 
 Mesmo publico do dashboard (PainelDeGestao): docente, secretaria e administrador.
+Cada um ve so as defesas dos TCCs do seu escopo (RD29, RBN56): o orientador, as
+dos proprios orientandos.
 """
 
 from django.http import HttpResponse
@@ -21,7 +23,7 @@ class RelatorioDefesasView(APIView):
 
     def get(self, request):
         filtros = servico.ler_filtros(request.query_params)
-        return Response(servico.relatorio_defesas(filtros))
+        return Response(servico.relatorio_defesas(filtros, request.user))
 
 
 class ExportarRelatorioDefesasView(APIView):

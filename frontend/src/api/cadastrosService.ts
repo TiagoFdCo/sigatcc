@@ -33,7 +33,3 @@ export function problemaDaSenha(senha: string, repeticao: string): string {
   if (senha !== repeticao) return "As senhas não são iguais.";
   return "";
 }
-
-export function problemaDaArea(nome: string): string {
-  return nome.trim() ? "" : "Informe o nome da área.";
-}
