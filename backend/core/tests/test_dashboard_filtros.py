@@ -211,6 +211,43 @@ def test_carga_de_bancas_respeita_o_periodo(
     )
 
 
+def test_carga_de_bancas_separa_titular_e_suplente(
+    api_como, admin, novo_tcc, orientador, outros_docentes
+):
+    """RBN23 (opcao C): titular e suplente contados a parte; qtd_bancas e a soma."""
+    banca = servico_banca.cadastrar_banca(
+        tcc=novo_tcc(_quando(2026, 3, 1)),
+        titulares=[
+            orientador.usuario,
+            outros_docentes[0].usuario,
+            outros_docentes[1].usuario,
+        ],
+        suplentes=[outros_docentes[2].usuario],
+        data_hora_inicio=timezone.now() + timedelta(days=30),
+        tipo_local="REMOTO",
+        link_remoto="https://meet.example.com/separa",
+        usuario=orientador.usuario,
+    )
+    Banca.objects.filter(pk=banca.pk).update(data_hora_inicio=_quando(2026, 5, 10))
+
+    for params in ({}, {"periodo": "2026.1"}):
+        dados = api_como(admin).get(URL, params).data
+        por_docente = {d["id"]: d for d in dados["bancas_por_docente"]}
+
+        def contagem(docente, por_docente=por_docente):
+            d = por_docente[str(docente.pk)]
+            return d["qtd_titular"], d["qtd_suplente"], d["qtd_bancas"]
+
+        assert contagem(outros_docentes[0]) == (1, 0, 1)
+        assert contagem(outros_docentes[2]) == (0, 1, 1)
+        assert contagem(outros_docentes[3]) == (0, 0, 0)
+
+    fora = api_como(admin).get(URL, {"periodo": "2025.1"}).data["bancas_por_docente"]
+    assert {(d["qtd_titular"], d["qtd_suplente"], d["qtd_bancas"]) for d in fora} == {
+        (0, 0, 0)
+    }
+
+
 def test_grafico_por_semestre_segue_o_periodo(api_como, admin, novo_tcc):
     novo_tcc(_quando(2025, 8, 1))
 

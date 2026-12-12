@@ -34,9 +34,11 @@ PERMITIDAS = [
 
 @pytest.mark.parametrize("modalidade, para", PERMITIDAS)
 def test_transicao_permitida_muda_status_e_grava_historico(
-    tcc, orientador, modalidade, para
+    tcc, orientador, registrar_banca, modalidade, para
 ):
     TCC.objects.filter(pk=tcc.pk).update(modalidade=modalidade)
+    if para == "APRESENTADO":
+        registrar_banca(tcc)  # D-04
     servico.mudar_situacao(
         tcc_id=tcc.pk,
         status=para,
@@ -79,6 +81,34 @@ def test_apresentado_exige_modalidade_defesa(tcc, orientador):
         servico.mudar_situacao(
             tcc_id=tcc.pk, status="APRESENTADO", usuario=orientador.usuario
         )
+
+
+def test_apresentado_sem_banca_e_recusado(tcc, orientador):
+    """D-04: a data da defesa vem da banca; sem ela o TCC nao vira apresentado."""
+    with pytest.raises(ValidationError, match="banca"):
+        servico.mudar_situacao(
+            tcc_id=tcc.pk, status="APRESENTADO", usuario=orientador.usuario
+        )
+    tcc.refresh_from_db()
+    assert tcc.status == StatusTCC.EM_DESENVOLVIMENTO
+    assert HistoricoStatus.objects.filter(tcc=tcc).count() == 1
+
+
+def test_apresentado_com_banca_e_aceito(tcc, orientador, registrar_banca):
+    registrar_banca(tcc)
+    servico.mudar_situacao(
+        tcc_id=tcc.pk, status="APRESENTADO", usuario=orientador.usuario
+    )
+    tcc.refresh_from_db()
+    assert tcc.status == StatusTCC.APRESENTADO
+
+
+def test_post_apresentado_sem_banca_devolve_400(api_como, orientador, tcc):
+    resp = api_como(orientador.usuario).post(
+        f"{URL}{tcc.pk}/situacao/", {"status": "APRESENTADO"}, format="json"
+    )
+    assert resp.status_code == 400
+    assert "banca" in str(resp.data["status"])
 
 
 @pytest.mark.parametrize("motivo", [None, ""])
@@ -132,7 +162,8 @@ def test_tcc_inexistente_da_404(orientador):
         )
 
 
-def test_falha_na_auditoria_desfaz_a_mudanca(tcc, orientador):
+def test_falha_na_auditoria_desfaz_a_mudanca(tcc, orientador, registrar_banca):
+    registrar_banca(tcc)
     with (
         mock.patch.object(servico, "registrar", side_effect=RuntimeError("log fora")),
         pytest.raises(RuntimeError),
@@ -146,7 +177,8 @@ def test_falha_na_auditoria_desfaz_a_mudanca(tcc, orientador):
 
 
 # ================================================================== API
-def test_post_situacao_devolve_200(api_como, orientador, tcc):
+def test_post_situacao_devolve_200(api_como, orientador, tcc, registrar_banca):
+    registrar_banca(tcc)
     resp = api_como(orientador.usuario).post(
         f"{URL}{tcc.pk}/situacao/", {"status": "APRESENTADO"}, format="json"
     )

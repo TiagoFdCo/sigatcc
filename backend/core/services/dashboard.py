@@ -31,7 +31,14 @@ from django.db.models import (
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 
-from core.models import TCC, Banca, Docente, HistoricoStatus, StatusTCC
+from core.models import (
+    TCC,
+    Banca,
+    Docente,
+    HistoricoStatus,
+    StatusTCC,
+    TipoMembroBanca,
+)
 from core.services import periodo as p
 
 CONCLUIDOS = {
@@ -171,22 +178,39 @@ def _bancas(filtros, intervalo):
 
 
 def _bancas_por_docente(filtros, intervalo):
-    """RBN23: participacoes em banca (titular ou suplente) dentro do recorte."""
+    """RBN23: participacoes em banca dentro do recorte, separadas em titular e
+    suplente. `qtd_bancas` e a soma das duas (mantida para quem ja a usa)."""
     filtrado = bool(filtros.get("curso") or filtros.get("area") or intervalo)
     condicao = Q()
     if filtrado:
         condicao = Q(
             usuario__participacoes_banca__banca__in=_bancas(filtros, intervalo)
         )
+    titular = condicao & Q(
+        usuario__participacoes_banca__tipo_membro=TipoMembroBanca.TITULAR
+    )
+    suplente = condicao & Q(
+        usuario__participacoes_banca__tipo_membro=TipoMembroBanca.SUPLENTE
+    )
     return [
         {
             "id": str(d["usuario_id"]),
             "nome": d["usuario__nome_completo"],
             "qtd_bancas": d["qtd_bancas"],
+            "qtd_titular": d["qtd_titular"],
+            "qtd_suplente": d["qtd_suplente"],
         }
         for d in Docente.objects.annotate(
-            qtd_bancas=Count("usuario__participacoes_banca", filter=condicao)
-        ).values("usuario_id", "usuario__nome_completo", "qtd_bancas")
+            qtd_bancas=Count("usuario__participacoes_banca", filter=condicao),
+            qtd_titular=Count("usuario__participacoes_banca", filter=titular),
+            qtd_suplente=Count("usuario__participacoes_banca", filter=suplente),
+        ).values(
+            "usuario_id",
+            "usuario__nome_completo",
+            "qtd_bancas",
+            "qtd_titular",
+            "qtd_suplente",
+        )
     ]
 
 

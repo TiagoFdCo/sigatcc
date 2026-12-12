@@ -117,7 +117,8 @@ def test_publicacao_com_comprovante_ou_link_e_aceita(tcc, campos):
 
 
 # ------------------------------------------------------ historico de status
-def test_historico_guarda_quem_mudou_o_status(tcc, orientador):
+def test_historico_guarda_quem_mudou_o_status(tcc, orientador, registrar_banca):
+    registrar_banca(tcc)
     servico_tcc.mudar_situacao(
         tcc_id=tcc.pk, status="APRESENTADO", usuario=orientador.usuario
     )
