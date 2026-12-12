@@ -132,9 +132,6 @@ export function Layout() {
                   <NavLink to="/pessoas" className="menu-item">
                     Pessoas
                   </NavLink>
-                  <NavLink to="/areas" className="menu-item">
-                    Áreas
-                  </NavLink>
                   <NavLink to="/auditoria" className="menu-item">
                     Auditoria
                   </NavLink>

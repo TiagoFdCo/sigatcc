@@ -5,7 +5,6 @@ import {
   avisosDoAluno,
   ehProfessorTcc,
   FILA_PENDENTES,
-  problemaDaArea,
   problemaDaSenha,
   problemaDoMotivo,
 } from "../api/cadastrosService";
@@ -52,11 +51,6 @@ describe("C2a · cadastros de aluno: confirmar, recusar e definir senha", () => 
     expect(problemaDaSenha("fraca", "fraca")).toMatch(/8 caracteres/);
     expect(problemaDaSenha("Forte#2026", "Forte#2027")).toMatch(/não são iguais/);
     expect(problemaDaSenha("Forte#2026", "Forte#2026")).toBe("");
-  });
-
-  it("área exige nome", () => {
-    expect(problemaDaArea("  ")).not.toBe("");
-    expect(problemaDaArea("Redes")).toBe("");
   });
 
   it("formulário de senha: 'Definir' sem senha, 'Redefinir' com senha", () => {
