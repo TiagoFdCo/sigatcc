@@ -66,6 +66,7 @@ class TCCSerializer(serializers.ModelSerializer):
             "motivo_nao_apresentacao",
             "motivo_outro",
             "ativo",
+            "motivo_inativacao",
             "data_cadastro",
             "autor",
             "autor_nome",
@@ -85,6 +86,7 @@ class TCCSerializer(serializers.ModelSerializer):
             "motivo_nao_apresentacao",
             "motivo_outro",
             "ativo",
+            "motivo_inativacao",
             "data_cadastro",
         ]
 
@@ -178,6 +180,19 @@ class MudarSituacaoSerializer(serializers.Serializer):
     justificativa = serializers.CharField(
         required=False, allow_blank=True, allow_null=True
     )
+
+
+class TrocarAutorSerializer(serializers.Serializer):
+    """Entrada de POST /api/tccs/{id}/autor/ (RBN07)."""
+
+    autor = serializers.PrimaryKeyRelatedField(queryset=Aluno.objects.all())
+    justificativa = serializers.CharField(allow_blank=True)
+
+
+class InativarTCCSerializer(serializers.Serializer):
+    """Entrada de POST /api/tccs/{id}/inativar/ (RBN08, RD13)."""
+
+    motivo = serializers.CharField(allow_blank=True)
 
 
 class RegistrarPublicacaoSerializer(serializers.Serializer):

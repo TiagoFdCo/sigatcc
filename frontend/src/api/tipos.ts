@@ -36,6 +36,8 @@ export type Tcc = {
   motivo_nao_apresentacao: MotivoNaoApresentacao | null;
   motivo_outro: string | null;
   ativo: boolean;
+  /** RD13: preenchido quando o TCC foi inativado. */
+  motivo_inativacao?: string | null;
   data_cadastro: string;
   autor: string;
   autor_nome: string;

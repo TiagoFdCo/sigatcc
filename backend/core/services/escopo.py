@@ -55,6 +55,15 @@ def pode_ver_tcc(usuario, tcc):
     return False
 
 
+def pode_gerir_ciclo_de_vida(usuario):
+    """RD10, RBN07, RBN08: voltar a situacao, trocar o autor e inativar o TCC sao do
+    Professor de TCC; o Administrador faz o mesmo em contingencia (decisao A3)."""
+    tipo = getattr(usuario, "tipo_usuario", None)
+    return tipo == TipoUsuario.ADMINISTRADOR or (
+        tipo == TipoUsuario.DOCENTE and eh_professor_tcc(usuario)
+    )
+
+
 def pode_editar_tcc(usuario, tcc):
     tipo = getattr(usuario, "tipo_usuario", None)  # anonimo: nenhum escopo
     if tipo == TipoUsuario.ADMINISTRADOR:

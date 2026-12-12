@@ -42,6 +42,7 @@ from core.api.serializers import (
     DocenteEntradaSerializer,
     DocenteSerializer,
     EnviarSolicitacaoSerializer,
+    InativarTCCSerializer,
     LogAcessoSerializer,
     LogAuditoriaSerializer,
     MembroExternoEntradaSerializer,
@@ -61,6 +62,7 @@ from core.api.serializers import (
     SolicitacaoOrientacaoSerializer,
     TCCDetalheSerializer,
     TCCSerializer,
+    TrocarAutorSerializer,
     UsuarioEntradaSerializer,
     UsuarioSerializer,
 )
@@ -78,6 +80,7 @@ from core.models import (
     ParticipacaoBanca,
     ReuniaoAlinhamento,
     SolicitacaoOrientacao,
+    StatusTCC,
     TipoUsuario,
     Usuario,
 )
@@ -170,10 +173,47 @@ class TCCViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"])
     def situacao(self, request, pk=None):
-        self.get_object()  # 404 ou 403 (escopo) antes de validar a entrada
+        tcc = self.get_object()  # 404 ou 403 (escopo) antes de validar a entrada
         entrada = MudarSituacaoSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
+        if entrada.validated_data["status"] == StatusTCC.EM_DESENVOLVIMENTO:
+            self._exigir_gestor(tcc, "POST voltar situacao")  # RD10
         tcc = servico_tcc.mudar_situacao(
+            tcc_id=pk, usuario=request.user, **entrada.validated_data
+        )
+        return Response(
+            TCCDetalheSerializer(tcc, context=self.get_serializer_context()).data
+        )
+
+    def _exigir_gestor(self, tcc, acao):
+        """RD10, RBN07, RBN08: so Professor de TCC (ou Administrador). A recusa e
+        registrada aqui, fora da transacao do servico, para o log nao ser desfeito."""
+        if not escopo.pode_gerir_ciclo_de_vida(self.request.user):
+            escopo.registrar_acesso_negado(self.request.user, tcc, acao)
+            raise PermissionDenied(
+                "Só o Professor de TCC faz isto (o administrador, em contingência)."
+            )
+
+    @action(detail=True, methods=["post"], url_path="autor")
+    def trocar_autor(self, request, pk=None):
+        """RBN07: o Professor de TCC troca o autor, com justificativa."""
+        self._exigir_gestor(self.get_object(), "POST trocar autor")  # RBN07
+        entrada = TrocarAutorSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        tcc = servico_tcc.trocar_autor(
+            tcc_id=pk, usuario=request.user, **entrada.validated_data
+        )
+        return Response(
+            TCCDetalheSerializer(tcc, context=self.get_serializer_context()).data
+        )
+
+    @action(detail=True, methods=["post"])
+    def inativar(self, request, pk=None):
+        """RBN08 e RD13: inativa o TCC com motivo (nunca apaga)."""
+        self._exigir_gestor(self.get_object(), "POST inativar")  # RBN08
+        entrada = InativarTCCSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        tcc = servico_tcc.inativar_tcc(
             tcc_id=pk, usuario=request.user, **entrada.validated_data
         )
         return Response(
