@@ -4,6 +4,7 @@ import { ProvedorAuth, useAuth } from "./auth/AuthContext";
 import { RotaProtegida } from "./auth/RotaProtegida";
 import { Layout } from "./componentes/Layout";
 import { AcessoExterno } from "./paginas/AcessoExterno";
+import { Ajuda } from "./paginas/Ajuda";
 import { Areas } from "./paginas/Areas";
 import { Auditoria } from "./paginas/Auditoria";
 import { AvaliacaoBanca } from "./paginas/AvaliacaoBanca";
@@ -15,6 +16,7 @@ import { Convites } from "./paginas/Convites";
 import { DashboardIndicadoresView } from "./paginas/DashboardIndicadoresView";
 import { Login } from "./paginas/Login";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
+import { Privacidade } from "./paginas/Privacidade";
 import { PerfilAluno } from "./paginas/PerfilAluno";
 import { PerfilDocente } from "./paginas/PerfilDocente";
 import { Pessoas } from "./paginas/Pessoas";
@@ -43,6 +45,9 @@ export function Rotas() {
       <Route path="/acesso-externo/:token" element={<AcessoExterno />} />
       {/* D3b (9.2): consulta publica dos TCCs, sem login */}
       <Route path="/consulta" element={<ConsultaPublica />} />
+      {/* FSM-08 (12.5) e SLA §7: ajuda e aviso de privacidade, abertos a todos */}
+      <Route path="/ajuda" element={<Ajuda />} />
+      <Route path="/privacidade" element={<Privacidade />} />
       <Route element={<RotaProtegida />}>
         <Route element={<Layout />}>
           <Route index element={<Inicio />} />
